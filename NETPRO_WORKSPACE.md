@@ -1,6 +1,6 @@
 # NetPro Workspace
 
-> Current state: [six-VM deployment, thesis adaptations and 14 November checks](docs/current-integration-status-2026-11-14.md). Older topology instructions below are historical.
+> Current reference: [six-VM operator and deployment guide](docs/operator-and-deployment-guide.md). The standalone VM inventory, LAN segments, and startup sequence below describe an earlier lab layout.
 
 This repository is the shared documentation and operating record for the NetPro project. The six component repositories remain independent Git repositories under a local `repos/` folder. VM disks, packet captures, secrets, dependencies, and generated data stay outside Git. The documented rebuild keeps Adapter 1 on VMware NAT during installation and validation; bridged/external access is optional only after the isolated lab is healthy.
 
@@ -40,7 +40,7 @@ NetPro Documentation/
 | `NetPro-Backend` | Express REST API, PostgreSQL access, authentication, and Kafka configuration. | Node.js, Express, PostgreSQL |
 | `NetPro-Frontend` | React/Tailwind web interface for the NetPro dashboard. | Node.js and React |
 
-## Current verified lab
+## Earlier standalone VM lab
 
 | VM | OS | Management address | NetPro address | Status |
 | --- | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Recommended full-lab startup order:
 
 For packet-path-only testing, the backend and frontend may remain off. Kafka should still run because the current Policy Server always creates its Kafka consumer.
 
-## Configuration values currently in use
+## Configuration values for the earlier layout
 
 | Setting | Value | Location |
 | --- | --- | --- |

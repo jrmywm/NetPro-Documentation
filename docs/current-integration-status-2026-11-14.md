@@ -1,6 +1,6 @@
 # Current NetPro integration status â€” 14 November 2026
 
-This is the current operating record. Earlier setup documents describe historical topologies and remain for traceability.
+This checkpoint records the lab profile used for the November deployment and reboot checks. See the [operator and deployment guide](operator-and-deployment-guide.md) for the current reference workflow and separate HTTPS demo without artificial delay.
 
 ## Active six-VM architecture
 
