@@ -2,6 +2,9 @@
 
 > Start with the [operator and deployment guide](operator-and-deployment-guide.md) for the six-VM reference lab, dashboard policy workflow, and HTTPS demo. The [November deployment checkpoint](current-integration-status-2026-11-14.md) records the earlier QUIC beta profile and reboot checks.
 
+- [Clean VM rebuild](clean-vm-rebuild.md) - network configuration, commands by VM, component release inputs, and acceptance
+- [Physical router lab](physical-router-lab.md) - isolated VLANs, SPAN verification, HTTPS control and target, and router-native firewall rollback
+
 The guide collection below retains earlier setup and test results, including standalone Kafka, Frontend, and Packet Generator VM procedures. Use the reference guide for the consolidated VM roles and startup order.
 
 ## Engineering records and historical runbooks

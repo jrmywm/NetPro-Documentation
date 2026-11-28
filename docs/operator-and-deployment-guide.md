@@ -2,6 +2,8 @@
 
 The reference deployment is a six-VM VMware lab. Its main acceptance path is HTTP and HTTPS over TCP. The guide covers lab startup, policy management, and a controlled browser check.
 
+For a new installation, use the [clean VM rebuild](clean-vm-rebuild.md). For a physical bench, use the [router and SPAN procedure](physical-router-lab.md).
+
 ## Topology and resource allocation
 
 | VM | Lab RAM | Role |
