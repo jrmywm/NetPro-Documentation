@@ -13,8 +13,6 @@ The guide collection below retains earlier setup and test results, including sta
 - [Current three-port Policy Server runbook](policy-three-port-upgrade.md) - concurrent HTTP/TLS processing and mixed-traffic telemetry verified before and after Policy VM reboot
 - [Engineering checkpoint (2 October)](engineering-checkpoint-2026-10-01.md) - segmented TLS ClientHello evidence, offline regression, and historical source/runtime notes; see the current checkpoint below for latest status
 - [October project checkpoint](current-project-checkpoint-2026-10-03.md) - lab/service state at that checkpoint, frontend validation, TAP results, and repository boundary
-- [Professor video demonstration guide](professor-video-demo-guide.md) - dashboard-led 6â€“10 minute demo, preflight gates, safe local traffic, cleanup, and stop criteria
-- [Professor discussion: OVS mirroring](professor-discussion-ovs.md) - official OVS mirror behavior and acceptance/design questions; no OVS implementation decision
 - [Frontend chart and passive-capture design plan](frontend-chart-and-passive-capture-plan.md) - verified chart timestamp fix and capture/enforcement architecture decision
 - [Frontend time-window update](frontend-time-window-2026-10-03.md) - live NPB verification, test/build results, and remaining UI limitations
 - [Frontend chart layout](frontend-chart-layout-2026-10-03.md) - chart visibility, columns, expand/collapse, persistence, and Policy Server UI verification
