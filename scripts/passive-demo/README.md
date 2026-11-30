@@ -1,6 +1,6 @@
 # Mirrored capture independence demo
 
-Environment-specific, repeatable helpers for the Gateway and Client in the [demo procedure](../../docs/passive-capture-independence-demo.md). They check hostnames, MAC addresses, and expected static addresses; review them before any use. They do not change Policy data or restart Policy. Start/stop repeatability was verified without leftover demo state.
+Environment-specific, repeatable helpers for the Gateway and Client in the [demo procedure](../../docs/virtual-tap-validation.md#passive-capture-independence-demo). They check hostnames, MAC addresses, and expected static addresses; review them before any use. They do not change Policy data or restart Policy. Start/stop repeatability was verified without leftover demo state.
 
 On the Gateway, run as root (`sudo bash gateway.sh start`), then use `status`, `down`, `up`, and finally `stop` for cleanup. `start` installs a narrowly scoped Client forwarding/NAT path, mirrors `ens37` ingress to `ens38`, drops all `ens38` ingress, and arms a 10-minute automatic cleanup timer. `stop` removes the demo filters/rules, restores the original IP-forwarding state, and leaves `ens38` down with promiscuous mode off. The script refuses to start if its required baseline state is absent.
 

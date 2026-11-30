@@ -17,7 +17,7 @@ For a new installation, use the [clean VM rebuild](clean-vm-rebuild.md). For a p
 
 Total guest allocation is **11 GiB**, with host and VMware memory requirements in addition. Each 2 GiB DPDK VM in this profile allocates a **1 GiB hugepage pool** (512 × 2 MiB). These are tested settings for this lab workload. Size and verify any deployment that uses different hardware or load. [RAM consolidation record](../lab/Operations/vm-consolidation-20261029/README.md)
 
-In the conceptual topology, the main network forwards original traffic and the inspection branch receives copies. The VMware lab implements both forwarding and mirroring on a software bridge inside the Virtual TAP VM. A test that disables the monitor port checks mirror-branch independence. Evaluating physical fail-open requires a separate hardware test. [Virtual TAP validation](virtual-tap-independence-test-2026-10-03.md)
+In the conceptual topology, the main network forwards original traffic and the inspection branch receives copies. The VMware lab implements both forwarding and mirroring on a software bridge inside the Virtual TAP VM. A test that disables the monitor port checks mirror-branch independence. Evaluating physical fail-open requires a separate hardware test. [Virtual TAP validation](virtual-tap-validation.md#virtual-tap-independence-test-2026-10-03)
 
 ## Start and check the lab
 
@@ -53,7 +53,7 @@ Use Policy Server and NPB graphs to inspect packet counts over the test interval
 
 **Enforcement settings** contains **QUIC Blocking (Beta)** and **Gateway Firewall**. Changing either setting in the reference build requires the operator key. Check the reported state before a test, including after reboot.
 
-- **QUIC Blocking (Beta)** concerns HTTP/3. The earlier browser/curl suite ran on a lab profile with a scoped 15 ms response delay. Use the [historical deployment record](browser-quic-persistent-deployment-2026-11-14.md) for its conditions and results.
+- **QUIC Blocking (Beta)** concerns HTTP/3. The exhibition profile starts with QUIC Beta off. See [test methods and results](../lab/Testing/NETPRO-TEST-METHODS-AND-RESULTS.md) for the current verification scope.
 - **Gateway Firewall** is an optional IP-based control. Other hostnames on the same destination IP can be affected by an IP policy. The HTTPS demo above uses the domain policy path.
 
 For background on CSV integration, SQLite lookup and caching, and monitoring, see the [adapted architecture](../lab/Implementation/recovered-theses/ARCHITECTURE-ADAPTED.md).

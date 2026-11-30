@@ -6,4 +6,4 @@ These helpers document one bounded proof on a segment separate from shared `NetP
 
 `return.sh start|status|stop` installs only exact client/server RST tuple filters on Gateway `ens38`, a catch-all drop, and a 60-second automatic stop. Its police action drops excess packets and passes conforming packets. `stop` restores `ens38` DOWN/non-promiscuous and removes only the helper-owned rules/qdisc. It does not modify Policy data, `ip_forward`, routing/NAT, services, or other interfaces. Review the helper and confirm the installed `tc` syntax before any future execution. Do not run concurrently with other packet-path tests.
 
-The 3 October 2026 bounded result is documented in [the test report](../../docs/dedicated-rst-return-test-2026-10-03.md). Capture evidence is retained separately under `evidence/dedicated-rst-return` when included; the PCAPs are lab-specific and should not be treated as portable test fixtures.
+The 3 October 2026 trial was specific to the original VM lab. Any retained PCAPs are lab-specific.

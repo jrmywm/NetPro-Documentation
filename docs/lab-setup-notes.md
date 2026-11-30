@@ -1,8 +1,44 @@
-# NetPro Setup Obstacles and Fixes
+# Lab setup and troubleshooting notes
+
+<a name="static-addressing-2026-10-02"></a>
+
+## Static addressing audit and migration — 2 October 2026
+
+### Confirmed baseline
+
+- The six core NetPro VMs (Policy, Kafka, NPB, Packet Generator, Backend, Frontend) have unique machine IDs. Their existing static control addresses `192.168.0.90`–`192.168.0.95` are preserved.
+- Gateway and Client addresses are static: Gateway NAT address `192.168.31.37/24` and Client NAT address `192.168.31.39/24` are on `ens33`; Gateway lab-link address `192.168.80.28/24` and Client lab-link address `192.168.80.29/24` are on `ens37`. Both use `192.168.31.2` as default gateway and DNS on `ens33` only. Internet ping/DNS checks passed on both and Gateway-to-Client ping succeeded. These settings have not been reboot-tested.
+- The Gateway and Client pair still report duplicate Linux machine-id `cf5c76ab092042a6b98fa7ee449eb8e7` despite different MAC addresses. This is separate from the six core VM identity check above.
+- VMnet8/VMnet1 DHCP pools remain unchanged at `.128`–`.254`.
+
+### Applied NAT-side static addresses
+
+| VM | Applied address |
+| --- | --- |
+| Policy Server | `192.168.31.31/24` |
+| Kafka Broker | `192.168.31.32/24` |
+| NPB | `192.168.31.33/24` |
+| Packet Generator | `192.168.31.34/24` |
+| Backend | `192.168.31.35/24` |
+| Frontend | `192.168.31.36/24` |
+
+All six addresses were applied as planned. Internet ping and DNS checks passed on all six VMs. `netpro-policy`, `netpro-npb`, `netpro-kafka`, `netpro-backend`, `postgresql`, and `netpro-frontend` are active. Packet Generator TRex remains stopped, matching its baseline state. Static routes were confirmed and no rollback timers remain. The service VMs' existing `192.168.0.90`–`192.168.0.95` control addresses remain intact.
+
+Frontend `.env.local` now uses Backend API `https://192.168.31.35:3000`; its backup is `/home/netpro/NetPro-Frontend/.env.local.backup.20261001173350`. Only Frontend was restarted for this change. Windows-host HTTP 200 checks passed for dashboard `https://192.168.31.36:3005` and API endpoint `https://192.168.31.35:3000/npb/npbs`; the served Frontend JavaScript bundle contains the new Backend URL. Backend's preserved control endpoint `https://192.168.0.94:3000` remains available. Backend-to-control-address pings to `.90`, `.91`, `.92`, `.93`, and `.95` passed. No VM reboot was performed.
+
+Backups for the six service-VM migrations are under `/var/tmp/netpro-lab-static.*`: Policy `kDHxt7`, Kafka `cPt47T`, NPB `EKzgVI`, Packet Generator `PdvfcS`, Backend `sOhmAn`, and Frontend `q7SxfH`. The Gateway backup is `/var/tmp/netpro-static.3u3z9r`; the original Client backup is `/var/tmp/netpro-static.9GqRLs` (a second duplicate Client backup is `lRsxfk`). The `.31`–`.37` and `.39` addresses are outside the unchanged `.128`–`.254` DHCP pools. Old proxy and test references may still need updating before use. See the [test methods and results](../lab/Testing/NETPRO-TEST-METHODS-AND-RESULTS.md) for earlier Gateway/Client connectivity evidence.
+
+The checked-in, environment-specific helpers and role arguments are listed in [`scripts/static-network/README.md`](../scripts/static-network/README.md). `configure-lab-static.sh` verifies the expected old service address with DHCP enabled, so it refuses a rerun after migration. The Frontend helper likewise requires the prior `.135` API URL. Reboot persistence has not yet been verified.
+
+---
+
+<a name="setup-obstacles-and-fixes"></a>
+
+## NetPro Setup Obstacles and Fixes
 
 This is the consolidated incident record for the verified NetPro lab build. The VM-specific guides remain the source for complete commands and configuration.
 
-## Host, naming, and operating-system decisions
+### Host, naming, and operating-system decisions
 
 | Obstacle or decision | Cause | Resolution |
 | --- | --- | --- |
@@ -11,7 +47,7 @@ This is the consolidated incident record for the verified NetPro lab build. The 
 | Management DHCP addresses were unsuitable for VM-to-VM configuration | VMware NAT addresses can change. | Added persistent secondary addresses `192.168.0.90` through `192.168.0.95` with netplan overlays while retaining DHCP for host access. |
 | NPB initially could not ping the other VMs | Its `192.168.0.92/24` secondary address had not actually been applied. | Corrected the netplan overlay, applied it, and verified both `.90` and `.91` before continuing. |
 
-## Build and package issues
+### Build and package issues
 
 | Obstacle | Cause | Resolution |
 | --- | --- | --- |
@@ -21,7 +57,7 @@ This is the consolidated incident record for the verified NetPro lab build. The 
 | `apt` waited on `/var/lib/dpkg/lock-frontend` | Ubuntu's `unattended-upgr` process was still running. | Waited for it to finish; did not delete the lock file or kill package management. |
 | `ldconfig -p` did not list Hyperscan although installation succeeded | The repository build could use the installed static library and `pkg-config` metadata. | Verified `pkg-config --modversion libhs` returned 5.4.2 and continued with the successful NPB build. |
 
-## Policy Server and DPDK issues
+### Policy Server and DPDK issues
 
 | Obstacle | Cause | Resolution |
 | --- | --- | --- |
@@ -30,12 +66,12 @@ This is the consolidated incident record for the verified NetPro lab build. The 
 | Hugepage setup reported pages still in use even though the process had stopped | Stale `/dev/hugepages/rtemap_*` mappings remained. | Confirmed no DPDK process was running, removed only the stale mappings, and restarted preparation. |
 | `Error: number of ports must be 3` | The message is misleading; DPDK saw no bound data ports after the NICs returned to `vmxnet3`. | Checked `dpdk-devbind.py -s` and rebound the required adapters. |
 | Policy PCI/interface mapping changed after VMware adapter repair | Removing or re-adding an adapter can change Linux names and PCI addresses. | Rediscovered the mapping and updated the local preparation helper. Never assume PCI addresses from another VM or an old snapshot. |
-| Historical two-port build reported a misleading three-port requirement | That runtime accepted exactly two DPDK ports: selected input plus RST/output; an old error string said three. | This was superseded by the current three-port build: HTTP input `0b:00.0`, TLS input `13:00.0`, and RST output `1b:00.0` operate concurrently. See the [current three-port runbook](policy-three-port-upgrade.md). |
+| Historical two-port build reported a misleading three-port requirement | That runtime accepted exactly two DPDK ports: selected input plus RST/output; an old error string said three. | This was superseded by the current three-port build: HTTP input `0b:00.0`, TLS input `13:00.0`, and RST output `1b:00.0` operate concurrently. See the [clean VM rebuild](clean-vm-rebuild.md#4-provision-npb-and-policy-server). |
 | Historical two-port HTTP/TLS telemetry was assigned to nonexistent ports | That `policyServer.c` hard-coded port 0 HTTP, port 1 TLS, port 2 output in CSV and `populate_json_stats()`. | Local commit `d658fa2 Fix two-port policy telemetry mapping` addressed the then-current two-port mode. It is historical and superseded by the three-port implementation. `aggregator.c` is legacy and is not the live sender. |
 | Historical two-port Policy telemetry mode could disagree with bindings after rebooting from TLS mode | The old boot preparation script restored the HTTP NIC pair while `/etc/default/netpro-policy` retained its last value. | The current three-port preparation binds both protocol inputs and dedicated RST output; no HTTP/TLS mode selection is required. |
-| Historical two-port build could not monitor HTTP and TLS simultaneously | Its Policy source polled application port 0 and used port 1 for RST output. | The current three-port build polls HTTP and TLS inputs concurrently and sends reset traffic on the dedicated output. Mixed traffic was verified before and after Policy VM reboot; see the [three-port runbook](policy-three-port-upgrade.md). |
+| Historical two-port build could not monitor HTTP and TLS simultaneously | Its Policy source polled application port 0 and used port 1 for RST output. | The current three-port build polls HTTP and TLS inputs concurrently and sends reset traffic on the dedicated output. Mixed traffic was verified before and after Policy VM reboot; see the [clean VM rebuild](clean-vm-rebuild.md#4-provision-npb-and-policy-server). |
 
-## Kafka issues
+### Kafka issues
 
 | Obstacle | Cause | Resolution |
 | --- | --- | --- |
@@ -43,7 +79,7 @@ This is the consolidated incident record for the verified NetPro lab build. The 
 | The Backend could delete shared topics during shutdown | Its SIGINT handler requests deletion of `logging-dashboard` and `dpdk-blocked-list`. | Set `delete.topic.enable=false`; the Backend systemd service also stops with SIGTERM rather than SIGINT. |
 | Topic deletion returned “does not exist” | The topic had already disappeared with the temporary broker data. | Confirmed the topic list, fixed persistent storage, and recreated it once with disposable test data. |
 
-## NPB, VMware, and TRex traffic issues
+### NPB, VMware, and TRex traffic issues
 
 | Obstacle | Cause | Resolution |
 | --- | --- | --- |
@@ -58,7 +94,7 @@ This is the consolidated incident record for the verified NetPro lab build. The 
 | NPB hugepages and bindings disappeared after reboot | Like Policy, its DPDK runtime state is volatile. | Added `netpro-npb-dpdk-prepare.service` and `netpro-npb.service`. A later reboot verified the stable IP, both services, 2 GB of hugepages, all three DPDK bindings, three-port application output, and successful HTTP and TLS enforcement retests with zero interface/mbuf errors. |
 | Packet Generator TLS client could not reach `127.0.0.1:4501` | The TRex server/RPC listener was no longer running. Ubuntu's apport crash hook then imported the repository's local `http.py`, shadowing Python's standard-library module and producing a misleading secondary Scapy permission traceback. | Started `/usr/local/sbin/netpro-trex-start` with `/etc/trex_cfg.yaml`, kept it in the foreground, and reran the client. The successful retry produced the expected 2:1 RST return ratio. |
 
-## Backend and Frontend issues
+### Backend and Frontend issues
 
 | Obstacle | Cause | Resolution |
 | --- | --- | --- |
@@ -70,7 +106,7 @@ This is the consolidated incident record for the verified NetPro lab build. The 
 | Dashboard cards stayed Inactive although heartbeat rows existed | The Backend's existing 15-second heartbeat status cron block was commented out. | Enabled that block locally, syntax-checked it, restarted Backend, and verified both device cards changed to Active. Local commit only: `bd3c3fc Enable device heartbeat status checks` (placeholder author metadata); do not push it as part of setup. |
 | Services worked manually but needed to survive restarts | Initial commands were foreground/manual. | Added systemd units for Kafka/ZooKeeper, Backend, Frontend, Policy preparation/application, and NPB preparation/application. Policy defaults to HTTP at boot; stop the Policy unit before selecting TLS. |
 
-## Verified but intentionally local values
+### Verified but intentionally local values
 
 - NPB ID: `79c57972-db3b-409e-b4e8-ab4ee526f666`
 - Policy Server ID: `6f7e663a-dfae-4b31-9e4e-93bc64d3e0a1`
@@ -80,15 +116,15 @@ This is the consolidated incident record for the verified NetPro lab build. The 
 
 Generated configuration files, certificates, private keys, passwords, VM files, captures, logs, and build output remain outside Git.
 
-## Rebuild recovery and rollback notes
+### Rebuild recovery and rollback notes
 
-- If Policy does not start after reboot, stop `netpro-policy`, check `netpro-dpdk-prepare`, hugepages, and `dpdk-devbind.py -s`; verify current three-port bindings against [the runbook](policy-three-port-upgrade.md).
-- Mode-switch recovery commands in the [historical two-port guide](policy-server-vm-setup.md) apply only to a VM actually running that older build. Current three-port operation needs no HTTP/TLS mode switch.
+- If Policy does not start after reboot, stop `netpro-policy`, check `netpro-dpdk-prepare`, hugepages, and `dpdk-devbind.py -s`; verify current three-port bindings against [clean VM rebuild](clean-vm-rebuild.md#4-provision-npb-and-policy-server).
+- The current three-port build handles HTTP and TLS concurrently. See the [clean VM rebuild](clean-vm-rebuild.md#4-provision-npb-and-policy-server) for the current adapter layout.
 - If telemetry rows are missing, verify the Backend certificate trust and wait at least 70 seconds after traffic; the sender posts once per minute. Compare rows newer than a recorded `MAX(packet_id)` baseline.
 - If TRex RPC fails, confirm it is listening on 4500/4501 before changing Python or PCAP files.
 - To roll back local source deviations, stop the affected service and restore the separately saved pre-change source/binary; never delete active builds or `*.before-*` backups without first identifying them.
 
-## Still pending
+### Still pending
 
 - Rerun mixed HTTP, TLS, and UDP traffic against the latest segmented-ClientHello build; the earlier mixed-traffic result predates that build.
 - Review local source deviations before any separately authorized personal-fork handoff. Never push component changes to the upstream `Network-Laboratory-UI` repositories.

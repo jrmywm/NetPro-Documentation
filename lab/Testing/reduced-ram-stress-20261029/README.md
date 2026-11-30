@@ -16,7 +16,7 @@ Tidak ada perubahan permanen aturan blocking. Workflow deny–allow hanya membua
 
 ## Hasil dan bukti
 
-Ringkasan utama: [RESULTS.md](RESULTS.md). Semua 43.992 request load serta 96 deny/96 allow lulus. Flag strict swap-absolut-nol tidak terpenuhi karena swap Gateway/Client sudah ada sebelum workload; tidak ada swap-out baru. Flag asli tetap disimpan, bukan diganti menjadi all-pass.
+Ringkasan utama: RESULTS.md. Semua 43.992 request load serta 96 deny/96 allow lulus. Flag strict swap-absolut-nol tidak terpenuhi karena swap Gateway/Client sudah ada sebelum workload; tidak ada swap-out baru. Flag asli tetap disimpan, bukan diganti menjadi all-pass.
 
 Lihat subfolder `evidence/`:
 
