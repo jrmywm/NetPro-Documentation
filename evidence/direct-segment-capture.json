@@ -1,0 +1,37 @@
+{
+  "segment": "NetPro-PG-AUX",
+  "interfaces": {
+    "client": "ens39",
+    "server": "ens39",
+    "monitor": "ens37"
+  },
+  "route": "172.26.247.12 from 172.26.247.11 dev ens39 uid 1000 \n    cache",
+  "warm_up": "200 3",
+  "http3_200": 10,
+  "requests": 10,
+  "capture_stats": {
+    "client": "142 packets captured\n142 packets received by filter\n0 packets dropped by kernel",
+    "server": "153 packets captured\n153 packets received by filter\n0 packets dropped by kernel",
+    "monitor": "153 packets captured\n153 packets received by filter\n0 packets dropped by kernel"
+  },
+  "frames": {
+    "client": {
+      "client_to_server_unicast_udp": 82,
+      "server_to_client_unicast_udp": 56,
+      "arp_broadcast_to_server": 1
+    },
+    "server": {
+      "client_to_server_unicast_udp": 82,
+      "server_to_client_unicast_udp": 67,
+      "arp_broadcast_to_server": 1
+    },
+    "monitor": {
+      "client_to_server_unicast_udp": 82,
+      "server_to_client_unicast_udp": 67,
+      "arp_broadcast_to_server": 1
+    }
+  },
+  "forwarding_passed": true,
+  "monitor_unicast_matches_server_capture": true,
+  "unicast_visibility_passed": true
+}

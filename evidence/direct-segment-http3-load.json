@@ -1,0 +1,43 @@
+{
+  "target_per_second": 100,
+  "seconds_per_worker": 30,
+  "aggregate_offered_starts_per_second": 94.4014922707936,
+  "http_200": 2833,
+  "attempts": 2833,
+  "workers": [
+    {
+      "scope": "fresh HTTP/3 QUIC-v1 connections against local endpoint; no TCP fallback; max 512 in flight",
+      "configured_pps": 50,
+      "requested_seconds": 30,
+      "scheduling_elapsed_s": 30.010691951000013,
+      "total_elapsed_s": 30.539240256000085,
+      "scheduled": 1405,
+      "started_requests": 1405,
+      "skipped_inflight_limit": 0,
+      "achieved_request_starts_per_s": 46.81664795646882,
+      "policy_close": 0,
+      "http_200": 1405,
+      "timeout": 0,
+      "other": 0,
+      "completed_outcomes": 1405,
+      "sender_cpu_s": 15.0785
+    },
+    {
+      "scope": "fresh HTTP/3 QUIC-v1 connections against local endpoint; no TCP fallback; max 512 in flight",
+      "configured_pps": 50,
+      "requested_seconds": 30,
+      "scheduling_elapsed_s": 30.00955494499999,
+      "total_elapsed_s": 30.389980172999913,
+      "scheduled": 1428,
+      "started_requests": 1428,
+      "skipped_inflight_limit": 0,
+      "achieved_request_starts_per_s": 47.58484431432478,
+      "policy_close": 0,
+      "http_200": 1428,
+      "timeout": 0,
+      "other": 0,
+      "completed_outcomes": 1428,
+      "sender_cpu_s": 15.062991
+    }
+  ]
+}

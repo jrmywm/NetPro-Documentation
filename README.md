@@ -12,6 +12,7 @@ NetPro is a network monitoring and policy enforcement prototype. This repository
 
 - [System architecture](lab/Implementation/recovered-theses/ARCHITECTURE-ADAPTED.md) explains component roles, traffic paths, and thesis adaptations.
 - [Test methods and results](lab/Testing/NETPRO-TEST-METHODS-AND-RESULTS.md) records the verified behavior and open checks.
+- [Current evidence](evidence/README.md) contains the latest live lab check and passive capture results.
 - [Physical router lab](docs/physical-router-lab.md) covers the separate router bench.
 
 See the [lab setup notes](docs/lab-setup-notes.md) if you encounter a VM or service setup issue.

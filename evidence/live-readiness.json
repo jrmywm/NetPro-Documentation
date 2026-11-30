@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-11-30T14:42:28+08:00",
+  "service_checks": {
+    "Management": {
+      "PostgreSQL": "active",
+      "Kafka": "active",
+      "Backend": "active",
+      "nginx": "active"
+    },
+    "Policy Server": "active",
+    "NPB": "active",
+    "Virtual TAP": "active",
+    "Gateway": "active",
+    "Client": "Chromium 158.0.8127.36 snap"
+  },
+  "dashboard_http_status": {
+    "/dashboard/imports": 200,
+    "/api/npb/npbs": 200,
+    "/api/ps/csv-imports": 401
+  },
+  "features": {
+    "quic": "off",
+    "firewall": "off"
+  },
+  "policy_cache": {
+    "mode": "rafie",
+    "policySyncReady": true,
+    "shadowMismatches": 0
+  },
+  "chrome_https_tcp_via_client": {
+    "mysite.local": true,
+    "allowed.netpro.test": true
+  },
+  "scope": "Readiness and allowed browsing. CSV endpoint checked without login; no policy was changed."
+}

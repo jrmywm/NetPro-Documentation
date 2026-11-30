@@ -1,0 +1,7 @@
+{
+  "separate_tap_reboot_verified": true,
+  "flags": {
+    "quic": "off",
+    "firewall": "off"
+  }
+}

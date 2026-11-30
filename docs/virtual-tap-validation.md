@@ -18,7 +18,7 @@ Rollback was canceled only after fresh SSH and service/address checks. The origi
 
 Historical note: the initial wiring-pending status was superseded after this installation record. The later [live monitor-branch test](virtual-tap-validation.md#virtual-tap-independence-test-2026-10-03) exercised local HTTP/TLS traffic from Client to Gateway with the monitor branch on, off, then restored: 12/12 requests returned HTTP 200, and matching NPB samples were observed before/after but not during the monitor-off interval. This verifies the bounded monitor-branch check only. It does not prove VM-power-off transparency, physical TAP fail-open behavior, or packet-level loss/latency; no PCAP was recorded. The separate active-blocking attempt failed its safety check and must not be repeated on shared `NetPro-RX`.
 
-See the [helper README](../scripts/virtual-tap/README.md) and [install/test evidence](../evidence/virtual-tap/).
+See the [helper README](../scripts/virtual-tap/README.md) for the installation context.
 
 ---
 
@@ -34,7 +34,7 @@ NPB telemetry baseline was packet ID `213659` at `16:32:38 UTC`. Querying at `16
 
 Cleanup stopped the named temporary HTTP/TLS services and restore timer, cleared the test state, and left the Gateway with forwarding disabled, the TAP monitor restored/up, and the mirrored bridge operational. NPB and Policy remained active. A root-private test certificate directory was retained on the Gateway and was not copied here. No policy was changed.
 
-The host-guarded test helpers and text evidence are in [`scripts/virtual-tap-live-test`](../scripts/virtual-tap-live-test/) and [`evidence/virtual-tap-live-test`](../evidence/virtual-tap-live-test/).
+The historical test helpers are in [`scripts/virtual-tap-live-test`](../scripts/virtual-tap-live-test/). The [current evidence](../evidence/README.md) also covers a separate direct-segment test.
 
 ---
 
