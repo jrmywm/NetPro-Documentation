@@ -18,7 +18,7 @@ Use the [direct bridge lab profile](docs/direct-bridge-lab.md) to build this lay
 
 1. [Build the lab](docs/clean-vm-rebuild.md) from clean VMs.
 2. [Start and operate NetPro](docs/operator-and-deployment-guide.md), including dashboard access and CSV policy imports.
-3. [Rehearse the exhibition demo](docs/professor-video-demo-guide.md) with the two local HTTPS pages.
+3. [Rehearse the exhibition demo](docs/demo-guide.md) with the two local HTTPS pages.
 
 To reproduce the current dashboard and direct bridge work, see [Team handoff for the UAS release](docs/uas-replication.md).
 
