@@ -1,6 +1,10 @@
 # NetPro
 
-NetPro is a network monitoring and policy enforcement prototype. This repository documents the six-VM VMware lab, the operator workflow, and the tests used to verify it.
+NetPro is a network monitoring and policy enforcement prototype. This repository documents the VMware lab, the operator workflow, and the tests used to verify them.
+
+## Mulai dari VM kosong
+
+Gunakan [panduan replikasi UAS](docs/uas-replication.md) untuk memasang baseline `uas-final` di PC lain. Panduan mencakup persiapan VM, Management, pemetaan adapter .247, verifikasi, dan langkah menuju integrasi. Aset dan installer diambil dari [tag `uas-final` pada repo privat Netpro-Guide](https://github.com/jrmywm/Netpro-Guide/tree/uas-final). Akun penguji memerlukan akses baca.
 
 ## Target topology
 
@@ -12,15 +16,7 @@ Client <--> Network bridge <--> Server
                  +-- packet copy --> NetPro monitor
 ```
 
-Use the [direct bridge lab profile](docs/direct-bridge-lab.md) to build this layout on `NetPro-PG-AUX`. The [direct segment capture](evidence/direct-segment-capture.json) records the verified forwarding and passive capture. Policy enforcement on this topology remains unverified. The general build and exhibition guides below describe the earlier lab setup.
-
-## Start here
-
-1. [Build the lab](docs/clean-vm-rebuild.md) from clean VMs.
-2. [Start and operate NetPro](docs/operator-and-deployment-guide.md), including dashboard access and CSV policy imports.
-3. [Rehearse the exhibition demo](docs/demo-guide.md) with the two local HTTPS pages.
-
-To reproduce the current dashboard and direct bridge work, see [Team handoff for the UAS release](docs/uas-replication.md).
+Use the [direct bridge lab profile](docs/direct-bridge-lab.md) to build this layout on `NetPro-PG-AUX`. The [direct segment capture](evidence/direct-segment-capture.json) records forwarding and passive capture. Policy enforcement on .247 remains unverified.
 
 ## Reference
 
@@ -28,5 +24,6 @@ To reproduce the current dashboard and direct bridge work, see [Team handoff for
 - [Test methods and results](lab/Testing/NETPRO-TEST-METHODS-AND-RESULTS.md) records the verified behavior and open checks.
 - [Current evidence](evidence/README.md) contains the latest live lab check and passive capture results.
 - [Physical router lab](docs/physical-router-lab.md) covers the separate router bench.
+- [Earlier VM rebuild notes](docs/clean-vm-rebuild.md) preserve the previous lab setup for reference.
 
 See the [lab setup notes](docs/lab-setup-notes.md) if you encounter a VM or service setup issue.

@@ -1,5 +1,7 @@
 # NetPro NPB VM Setup
 
+> For the binary and installer pinned to the running UAS lab, follow [UAS replication](uas-replication.md#5-lanjutkan-instalasi-npb-dan-policy-server). The procedures below refer to the earlier NPB environment.
+
 > Status: installation, three-port DPDK startup, HTTP/TLS classification, forwarding, enforcement-path delivery, automatic startup, and reboot persistence verified.
 
 The `NetPro-Network-Packet-Broker` repository is the baseline. It receives traffic on one DPDK port, filters for HTTP GET and TLS Client Hello traffic using Hyperscan, and sends the two traffic classes through separate DPDK output ports.

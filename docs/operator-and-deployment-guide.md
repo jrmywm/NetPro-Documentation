@@ -1,5 +1,7 @@
 # NetPro operator and deployment guide
 
+> This guide describes the earlier lab profile. For the current UI, Management deployment, and .247 checks, use the [UAS replication guide](uas-replication.md).
+
 The reference deployment is a six-VM VMware lab. Its main acceptance path is HTTP and HTTPS over TCP. The guide covers lab startup, policy management, and a controlled browser check.
 
 For a new installation, use the [clean VM rebuild](clean-vm-rebuild.md). For a physical bench, use the [router and SPAN procedure](physical-router-lab.md).

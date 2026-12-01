@@ -1,5 +1,7 @@
 # Build the NetPro lab from clean VMs
 
+> These notes preserve the earlier six-VM profile. For fresh deployment of `uas-final` and the current direct .247 segment, start with the [UAS replication guide](uas-replication.md).
+
 This runbook provisions a new x86-64 VMware lab with no VM disks or helper scripts copied from the old PC. It also defines the release inputs required to install the exact NetPro build. Use the [physical-router lab](physical-router-lab.md) for the separate routed test.
 
 ## 1. Prepare the host and guests

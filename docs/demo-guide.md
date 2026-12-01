@@ -1,5 +1,7 @@
 # NetPro exhibition rehearsal
 
+> This rehearsal covers the earlier lab. For `uas-final`, use the [current operator checks](uas-replication.md#4-uji-alur-operator) and the [private video guide](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/docs/demo-video.md).
+
 ## Before the stand opens
 
 1. Start the six VMs using the [operator guide](operator-and-deployment-guide.md). Allow time for the Backend API and Policy Server sync. During rehearsal, the dashboard loaded before the API was ready.
