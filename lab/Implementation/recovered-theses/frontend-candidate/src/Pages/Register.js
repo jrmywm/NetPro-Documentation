@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios"; // Import Axios library
-import { Toast } from "primereact/toast"; // Import Toast component
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { Toast } from "primereact/toast";
+import { NetProLogo } from "./Dashboard";
 
 export default function Register() {
   const navigateTo = useNavigate();
 
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
-  const [name, setName] = useState(""); // Add name state
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const toast = useRef(null);
 
@@ -17,19 +18,17 @@ export default function Register() {
     if (token) {
       navigateTo("/dashboard");
     }
-  }, [token]);
+  }, [token, navigateTo]);
 
-  const validateEmail = (email) => {
-    // Regular expression for email validation
+  const validateEmail = (value) => {
     const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    return regex.test(email);
+    return regex.test(value);
   };
 
   const handleEmailChange = (e) => {
     const newEmail = e.target.value;
     setEmail(newEmail);
-
-    if (!validateEmail(newEmail)) {
+    if (newEmail && !validateEmail(newEmail)) {
       setEmailError("Invalid email format");
     } else {
       setEmailError("");
@@ -49,11 +48,7 @@ export default function Register() {
       return;
     }
 
-    const body = {
-      email,
-      password,
-      name,
-    };
+    const body = { email, password, name };
 
     axios
       .post(`${process.env.REACT_APP_BASE_URL}/user/register`, body)
@@ -65,11 +60,9 @@ export default function Register() {
             detail: response.data.message,
             life: 2000,
           });
-
-          // Delay the navigation
           setTimeout(() => {
             navigateTo("/");
-          }, 1000); // Delay should be slightly more than the life of the toast
+          }, 1000);
         } else if (response.data.message === "email already in use") {
           toast.current.show({
             severity: "error",
@@ -83,59 +76,65 @@ export default function Register() {
         toast.current.show({
           severity: "error",
           summary: "Error",
-          detail: error.response.data.message,
+          detail: error.response?.data?.message || "Unable to register",
           life: 3000,
         });
         console.error(error);
       });
   };
-  return (
-    <>
-      {/*
-        This example requires updating your template:
 
-        ```
-        <html class="h-full bg-white">
-        <body class="h-full">
-        ```
-      */}
-      <div
-        style={{ marginTop: "20vh" }}
-        className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8"
-      >
-        <Toast ref={toast} />
-        <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          {/* <img
-            className="mx-auto h-10 w-auto"
-            src="https://tailwindui.com/img/logos/mark.svg?color=indigo&shade=600"
-            alt="Your Company"
-          /> */}
-          <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
+  return (
+    <div
+      className="min-h-screen flex flex-col justify-center px-6 py-12"
+      style={{ backgroundColor: "#f4f6fa" }}
+    >
+      <Toast ref={toast} />
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="flex flex-col items-center">
+          <div
+            className="rounded-2xl flex items-center justify-center shadow-sm"
+            style={{
+              width: "52px",
+              height: "52px",
+              backgroundColor: "#162238",
+            }}
+          >
+            <NetProLogo className="netpro-mark" />
+          </div>
+          <span className="mt-3 text-xs font-bold uppercase tracking-widest text-orange-600">
+            NetPro Operations
+          </span>
+          <h1 className="mt-1.5 text-center text-2xl font-bold tracking-tight text-slate-900">
             Register your account
-          </h2>
+          </h1>
+          <p className="mt-1 text-center text-sm text-slate-500">
+            Create an operator account for the NetPro dashboard
+          </p>
         </div>
 
-        <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-          <form className="space-y-6">
+        <div className="mt-7 bg-white border border-slate-200 rounded-2xl shadow-sm p-7 sm:p-8">
+          <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
               <label
                 htmlFor="email"
-                className="block text-base font-medium leading-6 text-gray-900"
+                className="block text-sm font-semibold text-slate-700"
               >
                 Email address
               </label>
-              <div className="mt-2">
+              <div className="mt-1.5">
                 <input
                   id="email"
                   name="email"
                   type="text"
+                  value={email}
                   onChange={handleEmailChange}
                   autoComplete="email"
                   required
-                  className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-red-primary text-sm sm:leading-6"
+                  className="block w-full rounded-lg border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:ring-blue-600"
+                  placeholder="operator@netpro.local"
                 />
                 {emailError && (
-                  <div className="error text-red-600 text-sm">{emailError}</div>
+                  <p className="mt-1 text-xs font-medium text-red-600">{emailError}</p>
                 )}
               </div>
             </div>
@@ -143,78 +142,66 @@ export default function Register() {
             <div>
               <label
                 htmlFor="name"
-                className="block text-base font-medium leading-6 text-gray-900"
+                className="block text-sm font-semibold text-slate-700"
               >
                 Name
               </label>
-              <div className="mt-2">
+              <div className="mt-1.5">
                 <input
                   id="name"
                   name="name"
                   type="text"
+                  value={name}
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
                   required
-                  className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-red-primary sm:text-sm sm:leading-6"
+                  className="block w-full rounded-lg border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:ring-blue-600"
+                  placeholder="Alex Rivera"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="password"
-                  className="block text-base font-medium leading-6 text-gray-900"
-                >
-                  Password
-                </label>
-                {/* <div className="text-sm">
-                  <a
-                    href="#"
-                    className="font-semibold text-indigo-600 hover:text-indigo-500"
-                  >
-                    Forgot password?
-                  </a>
-                </div> */}
-              </div>
-              <div className="mt-2">
+              <label
+                htmlFor="password"
+                className="block text-sm font-semibold text-slate-700"
+              >
+                Password
+              </label>
+              <div className="mt-1.5">
                 <input
                   id="password"
                   name="password"
-                  onChange={(e) => setPassword(e.target.value)}
                   type="password"
-                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
                   required
-                  className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-red-primary sm:text-sm sm:leading-6"
+                  className="block w-full rounded-lg border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:ring-blue-600"
+                  placeholder="••••••••"
                 />
               </div>
             </div>
 
-            <div>
-              <button
-                type="submit"
-                onClick={handleSubmit}
-                className="flex w-full justify-center rounded-md bg-red-primary px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-primary"
-              >
-                Register
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="flex w-full justify-center rounded-lg bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              Register
+            </button>
           </form>
 
-          <p className="mt-10 text-center text-sm text-gray-500">
-            Already have an Account?{" "}
-            <a
-              href=""
-              className="font-semibold leading-6 text-red-primary hover:text-red-500"
-              onClick={() => {
-                navigateTo("/");
-              }}
+          <p className="mt-6 text-center text-sm text-slate-500">
+            Already have an account?{" "}
+            <Link
+              to="/"
+              className="font-semibold text-blue-600 hover:text-blue-700"
             >
               Login here
-            </a>
+            </Link>
           </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }

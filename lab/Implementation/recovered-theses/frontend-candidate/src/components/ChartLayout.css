@@ -1,38 +1,179 @@
+.chart-layout {
+  margin: 0 0 18px;
+}
+
 .chart-layout-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 1rem;
-  margin: 0 0 1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 2px 2px;
 }
 
 .chart-layout-controls fieldset {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.25rem;
-  padding: 0.35rem 0.65rem 0.55rem;
+  gap: 6px;
+  border: 0;
+  margin: 0;
+  padding: 0;
 }
 
-.chart-layout-controls legend { font-size: 0.875rem; font-weight: 600; }
-.chart-layout-controls label { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.875rem; }
-.chart-layout-controls button,
-.chart-layout-item > button,
-.chart-layout-expanded > button {
-  border: 1px solid #9ca3af;
-  border-radius: 0.25rem;
-  background: white;
-  color: #1f2937;
-  padding: 0.35rem 0.65rem;
+.chart-layout-controls legend {
+  float: left;
+  margin-right: 6px;
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: #64748b;
+  line-height: 28px;
+}
+
+.chart-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.chart-pill:hover {
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.chart-pill input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: #2563eb;
   cursor: pointer;
 }
-.chart-layout-grid { display: grid; grid-template-columns: repeat(var(--chart-columns), minmax(0, 1fr)); gap: 1rem; }
-.chart-layout-item, .chart-layout-expanded { min-width: 0; }
-.chart-layout-item > button, .chart-layout-expanded > button { margin-bottom: 0.4rem; }
-.chart-layout-empty { border: 1px dashed #9ca3af; padding: 1.5rem; text-align: center; color: #4b5563; }
+
+.chart-pill.is-active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.chart-pill.is-checked {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #c2410c;
+}
+
+.chart-pill.is-checked input {
+  accent-color: #f97316;
+}
+
+.chart-layout-reset {
+  margin-left: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chart-layout-reset:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.chart-layout-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--chart-columns), minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chart-layout-item,
+.chart-layout-expanded {
+  position: relative;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px 20px 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.chart-layout-expanded {
+  margin-bottom: 16px;
+  border-color: #bfdbfe;
+}
+
+.chart-expand-btn {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chart-expand-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.chart-expand-btn:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.chart-expand-btn.is-expanded {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.chart-layout-empty {
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.9rem;
+}
 
 @media (max-width: 767px) {
-  .chart-layout-grid { grid-template-columns: minmax(0, 1fr); }
+  .chart-layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-layout-reset {
+    margin-left: 0;
+  }
+
+  .chart-expand-btn {
+    position: static;
+    margin-bottom: 10px;
+  }
 }

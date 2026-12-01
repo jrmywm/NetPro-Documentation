@@ -1,0 +1,68 @@
+{
+  "legacy": {
+    "attempted": 100,
+    "http_200": 100,
+    "http_total": {
+      "n": 100,
+      "p50_ms": 5.588,
+      "p95_ms": 7.741,
+      "p100_ms": 57.938
+    },
+    "syn_rtt": {
+      "n": 100,
+      "p50_ms": 1.927,
+      "p95_ms": 2.558,
+      "p100_ms": 6.174
+    },
+    "syn_retransmissions": 0,
+    "unanswered_syns": 0,
+    "monitor_client_to_server": 0,
+    "monitor_server_to_client": 0
+  },
+  "direct": {
+    "attempted": 100,
+    "http_200": 100,
+    "http_total": {
+      "n": 100,
+      "p50_ms": 3.566,
+      "p95_ms": 6.362,
+      "p100_ms": 78.39
+    },
+    "syn_rtt": {
+      "n": 100,
+      "p50_ms": 1.0,
+      "p95_ms": 2.422,
+      "p100_ms": 75.431
+    },
+    "syn_retransmissions": 0,
+    "unanswered_syns": 0,
+    "monitor_client_to_server": 501,
+    "monitor_server_to_client": 501
+  },
+  "tap_same_clock": {
+    "forward_client_to_gateway": {
+      "n": 300,
+      "p50_ms": 0.082,
+      "p95_ms": 0.162,
+      "p100_ms": 0.249
+    },
+    "forward_gateway_to_client": {
+      "n": 299,
+      "p50_ms": 0.087,
+      "p95_ms": 0.283,
+      "p100_ms": 1.46
+    },
+    "copy_client_to_ens36": {
+      "n": 300,
+      "p50_ms": 0.009,
+      "p95_ms": 0.02,
+      "p100_ms": 0.058
+    },
+    "copy_gateway_to_ens36": {
+      "n": 299,
+      "p50_ms": 0.006,
+      "p95_ms": 0.014,
+      "p100_ms": 0.076
+    }
+  }
+}

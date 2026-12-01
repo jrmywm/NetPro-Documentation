@@ -1,5 +1,8 @@
 import React, { useMemo } from "react";
 import Chart from "react-apexcharts";
+import SkeletonLineChart from "./SkeletonLineChart";
+
+const compactCount = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 function axisLabel(value, span) {
   const date = new Date(Number(value));
@@ -9,7 +12,7 @@ function axisLabel(value, span) {
   return date.toLocaleString(undefined, options);
 }
 
-const LineChart = ({ title, packetData, loading, windowStart, windowEnd, onZoom }) => {
+const LineChart = ({ title, packetData, loading, windowStart, windowEnd, onZoom, accentColor = "#2563eb", height = 260 }) => {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const validRows = (Array.isArray(packetData) ? packetData : []).filter((row) => row && row.time != null && row.time !== "");
   const times = validRows.map((row) => new Date(row.time).getTime()).filter(Number.isFinite);
@@ -28,14 +31,24 @@ const LineChart = ({ title, packetData, loading, windowStart, windowEnd, onZoom 
     .sort((a, b) => a.x - b.x)
     .flatMap((point, index, all) => index && point.x - all[index - 1].x > 5000
       ? [{ x: (point.x + all[index - 1].x) / 2, y: null }, point] : [point]), [packetData, start, end]);
-  const dataMax = Math.max(1, ...points.map((point) => Number.isFinite(point.y) ? Math.ceil(point.y) : 0));
+
+  const finiteValues = points.map((point) => point.y).filter((value) => Number.isFinite(value));
+  const latestValue = finiteValues.length ? finiteValues[finiteValues.length - 1] : null;
+  const peakValue = finiteValues.length ? Math.max(...finiteValues) : null;
+  const dataMax = Math.max(1, ...finiteValues.map((value) => Math.ceil(value)));
   const yStep = Math.max(1, Math.ceil(dataMax / 4));
   const yMax = Math.ceil(dataMax / yStep) * yStep;
+
   const options = useMemo(() => ({
     chart: {
-      type: "line",
-      height: 350,
-      toolbar: { tools: { download: false, selection: false, zoom: true, zoomin: false, zoomout: false, pan: false, reset: true } },
+      type: "area",
+      height,
+      fontFamily: "inherit",
+      animations: { enabled: false },
+      toolbar: {
+        show: true,
+        tools: { download: false, selection: false, zoom: true, zoomin: false, zoomout: false, pan: false, reset: true },
+      },
       events: { zoomed: (_chart, { xaxis }) => onZoom?.(xaxis.min, xaxis.max) },
     },
     xaxis: {
@@ -43,31 +56,77 @@ const LineChart = ({ title, packetData, loading, windowStart, windowEnd, onZoom 
       min: start,
       max: end,
       tickAmount: 6,
-      labels: { formatter: (value) => axisLabel(value, span), rotate: 0, hideOverlappingLabels: true },
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+      labels: {
+        formatter: (value) => axisLabel(value, span),
+        rotate: 0,
+        hideOverlappingLabels: true,
+        style: { colors: "#64748b", fontSize: "11px" },
+      },
     },
-    noData: { text: "No data" },
-    colors: ["#FF5959"],
-    yaxis: { min: 0, max: yMax, tickAmount: yMax / yStep, decimalsInFloat: 0, labels: { formatter: (value) => Math.round(value) } },
+    noData: {
+      text: "No data",
+      style: { color: "#64748b", fontSize: "13px" },
+    },
+    colors: [accentColor],
+    yaxis: {
+      min: 0,
+      max: yMax,
+      tickAmount: yMax / yStep,
+      decimalsInFloat: 0,
+      labels: {
+        formatter: (value) => Math.round(value).toLocaleString(),
+        style: { colors: "#64748b", fontSize: "11px" },
+      },
+    },
     dataLabels: { enabled: false },
+    fill: {
+      type: "gradient",
+      gradient: { shadeIntensity: 1, opacityFrom: 0.24, opacityTo: 0.02, stops: [0, 95, 100] },
+    },
     tooltip: {
+      theme: "light",
       intersect: false,
       shared: false,
-      x: { formatter: (value) => new Date(Number(value)).toLocaleString(undefined, {
-        year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
-      }) },
+      x: {
+        formatter: (value) => new Date(Number(value)).toLocaleString(undefined, {
+          year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
+        }),
+      },
+      y: {
+        formatter: (value) => value == null ? "—" : `${Number(value).toLocaleString()} pkts`,
+      },
     },
-    grid: { borderColor: "#f1f1f1" },
-    stroke: { curve: "straight", width: 2 },
-    markers: { size: 2 },
-  }), [onZoom, span, end, start, yMax, yStep]);
+    grid: {
+      borderColor: "#e2e8f0",
+      strokeDashArray: 4,
+      xaxis: { lines: { show: false } },
+      padding: { left: 6, right: 10, top: 2, bottom: 0 },
+    },
+    stroke: { curve: "smooth", width: 2.5 },
+    markers: { size: 0, hover: { size: 5, sizeOffset: 2 } },
+  }), [accentColor, end, height, onZoom, span, start, yMax, yStep]);
 
   return (
-    <section className="min-w-0 rounded bg-white p-3 shadow-sm">
-      <h3>{title}</h3>
-      <p className="text-xs text-gray-500">Date: {new Date(end).toLocaleDateString()} · Timezone: {timeZone}</p>
+    <section className="min-w-0">
+      <div className="netpro-chart-header">
+        <div>
+          <h3 className="netpro-chart-title">{title}</h3>
+          <p className="netpro-chart-meta">Date: {new Date(end).toLocaleDateString()} · Timezone: {timeZone}</p>
+        </div>
+        <div className="netpro-chart-kpis">
+          <span className="netpro-chart-kpi">
+            Latest <strong>{latestValue == null ? "—" : compactCount.format(latestValue)}</strong>
+          </span>
+          <span className="netpro-chart-kpi">
+            Peak <strong>{peakValue == null ? "—" : compactCount.format(peakValue)}</strong>
+          </span>
+        </div>
+      </div>
       {loading
-        ? <p className="py-12 text-center">Loading plot…</p>
-        : <div className="chart-container"><Chart options={options} series={[{ name: title, data: points }]} type="line" height={350} /></div>}
+        ? <SkeletonLineChart />
+        : <div className="chart-container"><Chart options={options} series={[{ name: title, data: points }]} type="area" height={height} /></div>}
     </section>
   );
 };

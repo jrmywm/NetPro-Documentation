@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Cards from "../components/Card";
-import LineChart from "../components/LineChart";
+import TelemetryChart from "../components/TelemetryChart";
 import TimeRangeControls from "../components/TimeRangeControls";
 import ChartLayout from "../components/ChartLayout";
 import usePacketTimeline from "../hooks/usePacketTimeline";
@@ -9,12 +9,23 @@ import { useLocation, useNavigate } from "react-router-dom";
 import generateConfigFileContent from "../components/GenerateConfigFileContent";
 import ProgressSpinner from "../components/ProgressSpinner";
 
+const classifiedSeries = [
+  { name: "HTTPS / TLS", field: "https_count", color: "#f97316" },
+  { name: "HTTP", field: "http_count", color: "#2563eb" },
+];
+
+const forwardingSeries = [
+  { name: "RX Total", field: "rx_i_count", color: "#0f172a" },
+  { name: "TX TLS", field: "tx_o_tls_count", color: "#f97316" },
+  { name: "TX HTTP", field: "tx_o_http_count", color: "#2563eb" },
+];
+
 function Npb() {
   const location = useLocation();
   const navigateTo = useNavigate();
   const searchParams = new URLSearchParams(location.search);
   const id = decodeURIComponent(searchParams.get("id"));
-  const [initialLoading, setInitialLoading] = useState(true); // State for initial loading
+  const [initialLoading, setInitialLoading] = useState(true);
   const [metadataError, setMetadataError] = useState("");
   const [totalsError, setTotalsError] = useState("");
   const [packetBroker, setPacketBroker] = useState({
@@ -69,26 +80,13 @@ function Npb() {
     return () => { active = false; clearInterval(interval); metaController?.abort(); totalsController?.abort(); };
   }, [id]);
 
-  // Function to format numbers
   const formatNumber = (num) => {
-    if (num >= 1e18) {
-      return (num / 1e18).toFixed(2).replace(/\.0$/, "") + " Qi";
-    }
-    if (num >= 1e15) {
-      return (num / 1e15).toFixed(2).replace(/\.0$/, "") + " Qa";
-    }
-    if (num >= 1e12) {
-      return (num / 1e12).toFixed(2).replace(/\.0$/, "") + " T";
-    }
-    if (num >= 1e9) {
-      return (num / 1e9).toFixed(2).replace(/\.0$/, "") + " B";
-    }
-    if (num >= 1e6) {
-      return (num / 1e6).toFixed(2).replace(/\.0$/, "") + " M";
-    }
-    if (num >= 1e3) {
-      return (num / 1e3).toFixed(2).replace(/\.0$/, "") + " K";
-    }
+    if (num >= 1e18) return (num / 1e18).toFixed(2).replace(/\.0$/, "") + " Qi";
+    if (num >= 1e15) return (num / 1e15).toFixed(2).replace(/\.0$/, "") + " Qa";
+    if (num >= 1e12) return (num / 1e12).toFixed(2).replace(/\.0$/, "") + " T";
+    if (num >= 1e9) return (num / 1e9).toFixed(2).replace(/\.0$/, "") + " B";
+    if (num >= 1e6) return (num / 1e6).toFixed(2).replace(/\.0$/, "") + " M";
+    if (num >= 1e3) return (num / 1e3).toFixed(2).replace(/\.0$/, "") + " K";
     return num;
   };
 
@@ -96,15 +94,8 @@ function Npb() {
     axios
       .get(`${process.env.REACT_APP_BASE_URL}/config/${id}`)
       .then((response) => {
-        const { npbId, psId, hostname, timerPeriodStats, timerPeriodSend } =
-          response.data;
-        const configFileContent = generateConfigFileContent(
-          npbId,
-          psId,
-          hostname,
-          timerPeriodStats,
-          timerPeriodSend
-        );
+        const { npbId, psId, hostname, timerPeriodStats, timerPeriodSend } = response.data;
+        const configFileContent = generateConfigFileContent(npbId, psId, hostname, timerPeriodStats, timerPeriodSend);
         const blob = new Blob([configFileContent], { type: "text/plain" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -120,97 +111,90 @@ function Npb() {
       });
   };
 
+  const idleAction = timeline.selection.preset === "5m"
+    ? { label: "Switch to 1 hour", onClick: () => timeline.choosePreset("1h") }
+    : null;
+
   return (
     <div className="relative">
       {initialLoading && (
-        <div className="fixed inset-0 flex items-center justify-center">
+        <div className="fixed inset-0 flex items-center justify-center bg-slate-900/10 backdrop-blur-[1px] z-30">
           <ProgressSpinner />
         </div>
       )}
       {!initialLoading && (
         <>
-          <header>
-            <div className="flex items-center space-x-1 mt-3">
-              <p className="text-gray-400 font-['Helvetica'] text-lg font-normal">
-                Pages
-              </p>
-              <p className="text-gray-600 font-['Helvetica'] text-lg font-bold">
-                / Home
-              </p>
-            </div>
-            <p className="text-gray-700 font-['Helvetica'] text-lg font-bold ">
-              Status
-            </p>
-            <div className="flex">
-              <div className="h-full text-gray-600 text-2xl font-normal font-['Helvetica'] w-5/6">
-                Packet Broker
-              </div>
-              <div className="w-1/6 flex justify-end">
-                <button
-                  onClick={handleDownloadConfig}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded flex items-center font-['Helvetica'] font-bold"
-                >
-                  <span className="mr-2">Download Config</span>
-                  <img
-                    src="/download_logo.svg"
-                    alt="Download Icon"
-                    className="h-5"
-                    style={{ fill: "white" }}
-                  />
-                </button>
+          <header className="netpro-device-head">
+            <div>
+              <div className="netpro-kicker">Network operations</div>
+              <h1 className="netpro-title">Packet Broker</h1>
+              <div className="netpro-meta-pills">
+                {packetBroker.name && <span className="netpro-meta-pill font-semibold text-slate-800">{packetBroker.name}</span>}
+                {packetBroker.location && <span className="netpro-meta-pill">{packetBroker.location}</span>}
+                {packetBroker.id && <span className="netpro-meta-pill netpro-mono">{packetBroker.id}</span>}
               </div>
             </div>
-            <div className="w-full h-full text-black-700 text-5xl font-bold font-['Helvetica']">
-              {packetBroker.name}
-            </div>
-            <p className="text-gray-400 w-full h-full font-['Helvetica'] text-sm font-bold pt-1">
-              ID: {packetBroker.id}
-            </p>
-            <div className="text-gray-700 text-base font-normal font-['Helvetica'] italic">
-              Location: {packetBroker.location}
-            </div>
+            <button type="button" onClick={handleDownloadConfig} className="netpro-action">Download config</button>
           </header>
-          <h2 className="mt-5 text-xl font-semibold">Lifetime totals</h2>
-          {metadataError && <p role="alert">Packet broker details request failed: {metadataError}</p>}
-          {totalsError && <p role="alert">Lifetime totals request failed: {totalsError}</p>}
-          <div className="overflow-x-auto w-screen-lg ">
-            <div className="flex justify-between pt-4 pb-4">
-              <div className="flex space-x-5 pr-5">
-                <Cards
-                  hitType="HTTP Count"
-                  number={totalPacket?.httpCount ?? "—"}
-                  packet="Packet"
-                />
-                <Cards
-                  hitType="HTTPS Count"
-                  number={totalPacket?.httpsCount ?? "—"}
-                  packet="Packet"
-                />
-                <Cards
-                  hitType="TX HTTP Count"
-                  number={totalPacket?.txHttpCount ?? "—"}
-                  packet="Packet"
-                />
-                <Cards
-                  hitType="TX TLS Count"
-                  number={totalPacket?.txTlsCount ?? "—"}
-                  packet="Packet"
-                />
-                <Cards
-                  hitType="RX Count"
-                  number={totalPacket?.rxCount ?? "—"}
-                  packet="Packet"
-                />
-              </div>
-            </div>
+
+          <h2 className="netpro-section-heading">Lifetime totals</h2>
+          {metadataError && <p role="alert" className="text-sm text-red-700 mb-2">Packet broker details request failed: {metadataError}</p>}
+          {totalsError && <p role="alert" className="text-sm text-red-700 mb-2">Lifetime totals request failed: {totalsError}</p>}
+          <div className="netpro-device-stats">
+            {[
+              ["HTTP Count", "httpCount"],
+              ["HTTPS Count", "httpsCount"],
+              ["TX HTTP Count", "txHttpCount"],
+              ["TX TLS Count", "txTlsCount"],
+              ["RX Count", "rxCount"],
+            ].map(([label, key]) => (
+              <Cards key={key} hitType={label} number={totalPacket?.[key] ?? "—"} packet="Packets" />
+            ))}
           </div>
-          <h2 className="mt-6 text-xl font-semibold">Packets per sample · selected time window</h2>
+
+          <h2 className="netpro-section-heading">Traffic telemetry</h2>
           <TimeRangeControls timeline={timeline} />
-          <ChartLayout storageKey="npb-chart-layout-v1" charts={[
-            { id: "http", title: "HTTP Count", content: <LineChart title="HTTP Count" packetData={timeline.samples.map((row) => ({ time: row._time, value: row.http_count }))} loading={timeline.loading} windowStart={timeline.windowStart} windowEnd={timeline.windowEnd} onZoom={timeline.pauseForZoom} /> },
-            { id: "https", title: "HTTPS Count", content: <LineChart title="HTTPS Count" packetData={timeline.samples.map((row) => ({ time: row._time, value: row.https_count }))} loading={timeline.loading} windowStart={timeline.windowStart} windowEnd={timeline.windowEnd} onZoom={timeline.pauseForZoom} /> },
-            { id: "rx", title: "RX Count", content: <LineChart title="RX Count" packetData={timeline.samples.map((row) => ({ time: row._time, value: row.rx_i_count }))} loading={timeline.loading} windowStart={timeline.windowStart} windowEnd={timeline.windowEnd} onZoom={timeline.pauseForZoom} /> },
-          ]} />
+          <ChartLayout
+            storageKey="npb-chart-layout-v2"
+            charts={[
+              {
+                id: "classified",
+                title: "Classified Traffic",
+                content: (
+                  <TelemetryChart
+                    title="Classified Traffic"
+                    subtitle="Matched application protocols"
+                    samples={timeline.samples}
+                    series={classifiedSeries}
+                    loading={timeline.loading}
+                    windowStart={timeline.windowStart}
+                    windowEnd={timeline.windowEnd}
+                    onZoom={timeline.pauseForZoom}
+                    insideLayout
+                    idleAction={idleAction}
+                  />
+                ),
+              },
+              {
+                id: "forwarding",
+                title: "Ingress & Forwarding",
+                content: (
+                  <TelemetryChart
+                    title="Ingress & Forwarding"
+                    subtitle="Port ingress vs forwarded output"
+                    samples={timeline.samples}
+                    series={forwardingSeries}
+                    loading={timeline.loading}
+                    windowStart={timeline.windowStart}
+                    windowEnd={timeline.windowEnd}
+                    onZoom={timeline.pauseForZoom}
+                    insideLayout
+                    idleAction={idleAction}
+                  />
+                ),
+              },
+            ]}
+          />
         </>
       )}
     </div>

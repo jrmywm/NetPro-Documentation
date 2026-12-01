@@ -138,11 +138,15 @@ export default function usePacketTimeline({ id, kind }) {
     samplesRef.current = [];
     coverageFloor.current = null;
     setSamples([]);
-    setLoading(true);
     setError("");
     setPartial(false);
     setLastSampleAt(null);
     setRefreshedAt(null);
+    if (!id) {
+      setLoading(false);
+      return undefined;
+    }
+    setLoading(true);
     loadRef.current?.(false, run);
     return () => {
       if (generation.current === run) generation.current += 1;

@@ -24,6 +24,18 @@ function initialLayout(key, ids) {
   catch (_error) { return defaultLayout(ids); }
 }
 
+const ExpandIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10 2h4v4M6 14H2v-4M14 2l-4.5 4.5M2 14l4.5-4.5" />
+  </svg>
+);
+
+const CollapseIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M14 6h-4V2M2 10h4v4M10 6l4-4M6 10l-4 4" />
+  </svg>
+);
+
 export default function ChartLayout({ storageKey, charts }) {
   const ids = charts.map((chart) => chart.id);
   const [layout, setLayout] = useState(() => initialLayout(storageKey, ids));
@@ -53,35 +65,78 @@ export default function ChartLayout({ storageKey, charts }) {
   const expanded = charts.find((chart) => chart.id === expandedId && visible.has(chart.id));
   const gridCharts = charts.filter((chart) => visible.has(chart.id) && chart.id !== expanded?.id);
 
-  return <section aria-label="Chart layout" className="chart-layout my-4">
-    <div className="chart-layout-controls">
-      <fieldset>
-        <legend>Columns</legend>
-        {[1, 2].map((columns) => <label key={columns}>
-          <input type="radio" name={`${storageKey}-columns`} value={columns} checked={layout.columns === columns} onChange={() => setColumns(columns)} />
-          {columns} column{columns === 1 ? "" : "s"}
-        </label>)}
-      </fieldset>
-      <fieldset>
-        <legend>Visible charts</legend>
-        {charts.map((chart) => <label key={chart.id}>
-          <input type="checkbox" checked={visible.has(chart.id)} onChange={(event) => toggleVisible(chart.id, event.target.checked)} />
-          {chart.title}
-        </label>)}
-      </fieldset>
-      <button type="button" onClick={reset}>Reset layout</button>
-    </div>
-    {expanded && <div className="chart-layout-expanded">
-      <button type="button" aria-expanded="true" aria-label={`Collapse ${expanded.title}`} onClick={() => setExpandedId(null)}>Collapse {expanded.title}</button>
-      {expanded.content}
-    </div>}
-    {gridCharts.length === 0 && !expanded
-      ? <p role="status" className="chart-layout-empty">No charts are visible. Select a chart or reset the layout.</p>
-      : <div className="chart-layout-grid" style={{ "--chart-columns": layout.columns }}>
-        {gridCharts.map((chart) => <div key={chart.id} className="chart-layout-item">
-          <button type="button" aria-expanded="false" aria-label={`Expand ${chart.title}`} onClick={() => setExpandedId(chart.id)}>Expand {chart.title}</button>
-          {chart.content}
-        </div>)}
-      </div>}
-  </section>;
+  return (
+    <section aria-label="Chart layout" className="chart-layout">
+      <div className="chart-layout-controls">
+        <fieldset>
+          <legend>Columns</legend>
+          {[1, 2].map((columns) => (
+            <label key={columns} className={`chart-pill ${layout.columns === columns ? "is-active" : ""}`}>
+              <input
+                type="radio"
+                name={`${storageKey}-columns`}
+                value={columns}
+                checked={layout.columns === columns}
+                onChange={() => setColumns(columns)}
+              />
+              <span>{columns} column{columns === 1 ? "" : "s"}</span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Visible charts</legend>
+          {charts.map((chart) => {
+            const isChecked = visible.has(chart.id);
+            return (
+              <label key={chart.id} className={`chart-pill ${isChecked ? "is-checked" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={(event) => toggleVisible(chart.id, event.target.checked)}
+                />
+                <span>{chart.title}</span>
+              </label>
+            );
+          })}
+        </fieldset>
+        <button type="button" className="chart-layout-reset" onClick={reset}>Reset layout</button>
+      </div>
+      {expanded && (
+        <div className="chart-layout-expanded">
+          <button
+            type="button"
+            className="chart-expand-btn is-expanded"
+            aria-expanded="true"
+            aria-label={`Collapse ${expanded.title}`}
+            onClick={() => setExpandedId(null)}
+          >
+            <CollapseIcon />
+            <span>Collapse</span>
+          </button>
+          {expanded.content}
+        </div>
+      )}
+      {gridCharts.length === 0 && !expanded ? (
+        <p role="status" className="chart-layout-empty">No charts are visible. Select a chart or reset the layout.</p>
+      ) : (
+        <div className="chart-layout-grid" style={{ "--chart-columns": layout.columns }}>
+          {gridCharts.map((chart) => (
+            <div key={chart.id} className="chart-layout-item">
+              <button
+                type="button"
+                className="chart-expand-btn"
+                aria-expanded="false"
+                aria-label={`Expand ${chart.title}`}
+                onClick={() => setExpandedId(chart.id)}
+              >
+                <ExpandIcon />
+                <span>Expand</span>
+              </button>
+              {chart.content}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }

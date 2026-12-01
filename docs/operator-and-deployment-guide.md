@@ -28,6 +28,8 @@ In the conceptual topology, the main network forwards original traffic and the i
 
 ## Activate a policy
 
+From **Overview**, use **Manage policies** to open the Blocklist. Use **Packet Broker** or **Policy Server** to inspect a device's graphs. Choose a time window before comparing counters, and check the source device when the lab has several instances. The overview counts policy matches recorded by the Policy Server. To confirm whether a connection was blocked, use evidence from the corresponding client test.
+
 Use the **Blocked List → New** form when you intend to specify an IPv4 address. The reference build requires a name, hostname, IPv4 address, and category in that form. For a domain-only policy, use **CSV imports**:
 
 1. Download the template and enter the hostname in `domain`. Leave `ip_add` empty for a domain-only rule. `name` and `category` can be supplied as needed.

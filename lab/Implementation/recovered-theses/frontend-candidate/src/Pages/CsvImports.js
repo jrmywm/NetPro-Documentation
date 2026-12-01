@@ -24,9 +24,9 @@ function CsvImports() {
   const [jobs, setJobs] = useState([]), [selectedId, setSelectedId] = useState(null);
   const [files, setFiles] = useState([]), [transfer, setTransfer] = useState(0), [busy, setBusy] = useState(false);
   const [error, setError] = useState(''), [connected, setConnected] = useState(false);
-  const [preview, setPreview] = useState({ rows: [], failures: [] }), [acceptInvalid, setAcceptInvalid] = useState(false);
+  const [preview, setPreview] = useState({ rows: [], failures: [] }), [previewLoading, setPreviewLoading] = useState(false), [acceptInvalid, setAcceptInvalid] = useState(false);
   const [dialog, setDialog] = useState(null);
-  const refreshBusy = useRef(false), mounted = useRef(true), fileInput = useRef();
+  const refreshBusy = useRef(false), mounted = useRef(true), fileInput = useRef(), previewCache = useRef(new Map());
   const selected = jobs.find(job => job.id === selectedId);
   const chooseJob = useCallback(id => { setSelectedId(id); setAcceptInvalid(false); setDialog(null); }, []);
   const config = useCallback(() => ({ headers: { Authorization: 'Bearer ' + token }, timeout: 20000 }), [token]);
@@ -67,9 +67,27 @@ function CsvImports() {
   useEffect(() => { if (!selectedId && jobs.length) chooseJob(jobs[0].id); }, [jobs, selectedId, chooseJob]);
   useEffect(() => {
     let cancelled = false;
-    setPreview({ rows: [], failures: [] });
-    if (selectedId) axios.get(API + '/ps/csv-imports/' + selectedId + '/preview', config())
-      .then(r => { if (!cancelled) setPreview(r.data); }).catch(e => { if (!cancelled) report(e); });
+    if (!selectedId) {
+      setPreview({ rows: [], failures: [] });
+      setPreviewLoading(false);
+      return undefined;
+    }
+    const cacheKey = `${selectedId}:${selected?.status || ''}`;
+    if (previewCache.current.has(cacheKey)) {
+      setPreview(previewCache.current.get(cacheKey));
+      setPreviewLoading(false);
+      return undefined;
+    }
+    setPreviewLoading(true);
+    axios.get(API + '/ps/csv-imports/' + selectedId + '/preview', config())
+      .then(r => {
+        if (cancelled) return;
+        const data = r.data || { rows: [], failures: [] };
+        previewCache.current.set(cacheKey, data);
+        setPreview(data);
+      })
+      .catch(e => { if (!cancelled) report(e); })
+      .finally(() => { if (!cancelled) setPreviewLoading(false); });
     return () => { cancelled = true; };
   }, [selectedId, selected?.status, config, report]);
   async function upload(event) {
@@ -133,9 +151,24 @@ function CsvImports() {
           {['completed', 'publishing', 'failed'].includes(selected.status) && selected.publication.stored > 0 && <button disabled={busy} onClick={() => setDialog({ kind: 'remove' })}>Remove this import’s rules</button>}
         </div>
         <h3>Policy preview <small>(first 20 unique rows)</small></h3>
-        <div className="csv-table-scroll"><table><thead><tr><th>CSV row</th><th>Domain</th><th>IPv4</th><th>Category</th></tr></thead><tbody>
-          {preview.rows.map(row => <tr key={row.domain}><td>{row.row_number}</td><td>{row.domain}</td><td>{row.payload.ip_add || 'Domain only'}</td><td>{row.payload.category}</td></tr>)}
-        </tbody></table></div>
+        <div className="csv-table-scroll"><table>
+          <colgroup><col style={{ width: '90px' }} /><col style={{ width: '42%' }} /><col style={{ width: '26%' }} /><col /></colgroup>
+          <thead><tr><th>CSV row</th><th>Domain</th><th>IPv4</th><th>Category</th></tr></thead>
+          <tbody>
+            {previewLoading ? Array.from({ length: 5 }, (_, idx) => (
+              <tr key={`skeleton-${idx}`} className="csv-skeleton-row" aria-hidden="true">
+                <td><span className="csv-skeleton-bar" style={{ width: '36px' }} /></td>
+                <td><span className="csv-skeleton-bar" style={{ width: '72%' }} /></td>
+                <td><span className="csv-skeleton-bar" style={{ width: '58%' }} /></td>
+                <td><span className="csv-skeleton-bar" style={{ width: '64%' }} /></td>
+              </tr>
+            )) : preview.rows.length === 0 ? (
+              <tr><td colSpan="4" className="csv-empty-cell">No valid rows to preview.</td></tr>
+            ) : preview.rows.map(row => (
+              <tr key={row.domain} className="csv-row-fade"><td>{row.row_number}</td><td>{row.domain}</td><td>{row.payload.ip_add || 'Domain only'}</td><td>{row.payload.category}</td></tr>
+            ))}
+          </tbody>
+        </table></div>
         {preview.failures.length > 0 && <><h3>Validation failures <small>(first 20)</small></h3><ul className="csv-failures">{preview.failures.map(row => <li key={row.row_number}>Row {row.row_number}: {row.error_message}{row.domain ? ' — ' + row.domain : ''}</li>)}</ul></>}
       </>}
     </section></div>

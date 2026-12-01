@@ -1,8 +1,8 @@
 import axios from "axios";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Toast } from "primereact/toast";
-import { data } from "autoprefixer";
+import { NetProLogo } from "./Dashboard";
 
 export default function SignIn() {
   const navigateTo = useNavigate();
@@ -16,11 +16,7 @@ export default function SignIn() {
     if (token) {
       navigateTo("/dashboard");
     }
-  }, [token]); // Add token to the dependency array
-
-  // if (token) {
-  //   navigateTo("/dashboard");
-  // }
+  }, [token, navigateTo]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -35,10 +31,7 @@ export default function SignIn() {
       return;
     }
 
-    const body = {
-      email,
-      password,
-    };
+    const body = { email, password };
 
     axios
       .post(`${process.env.REACT_APP_BASE_URL}/user/login`, body)
@@ -51,125 +44,116 @@ export default function SignIn() {
             detail: "Logged in successfully",
             life: 3000,
           });
-          // Delay the navigation
           setTimeout(() => {
             navigateTo("/dashboard");
-          }, 1100); // Delay should be slightly more than the life of the toast
+          }, 1100);
         }
       })
       .catch((error) => {
         toast.current.show({
           severity: "error",
           summary: "Error",
-          detail: error.response.data.message, // Changed this line
+          detail: error.response?.data?.message || "Unable to sign in",
           life: 3000,
         });
         console.error(error);
       });
   };
-  return (
-    <>
-      {/*
-        This example requires updating your template:
 
-        ```
-        <html class="h-full bg-white">
-        <body class="h-full">
-        ```
-      */}
-      <div
-        style={{ marginTop: "20vh" }}
-        className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8"
-      >
-        <Toast ref={toast} />
-        <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          {/* <img
-            className="mx-auto h-10 w-auto"
-            src="https://tailwindui.com/img/logos/mark.svg?color=indigo&shade=600"
-            alt="Your Company"
-          /> */}
-          <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
+  return (
+    <div
+      className="min-h-screen flex flex-col justify-center px-6 py-12"
+      style={{ backgroundColor: "#f4f6fa" }}
+    >
+      <Toast ref={toast} />
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="flex flex-col items-center">
+          <div
+            className="rounded-2xl flex items-center justify-center shadow-sm"
+            style={{
+              width: "52px",
+              height: "52px",
+              backgroundColor: "#162238",
+            }}
+          >
+            <NetProLogo className="netpro-mark" />
+          </div>
+          <span className="mt-3 text-xs font-bold uppercase tracking-widest text-orange-600">
+            NetPro Operations
+          </span>
+          <h1 className="mt-1.5 text-center text-2xl font-bold tracking-tight text-slate-900">
             Sign in to your account
-          </h2>
+          </h1>
+          <p className="mt-1 text-center text-sm text-slate-500">
+            Access packet broker telemetry and policy controls
+          </p>
         </div>
 
-        <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-          <form className="space-y-6" action="#" method="POST">
+        <div className="mt-7 bg-white border border-slate-200 rounded-2xl shadow-sm p-7 sm:p-8">
+          <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
               <label
                 htmlFor="email"
-                className="block text-base font-medium leading-6 text-gray-900"
+                className="block text-sm font-semibold text-slate-700"
               >
                 Email address
               </label>
-              <div className="mt-2">
+              <div className="mt-1.5">
                 <input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
                   required
+                  value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-red-primary sm:text-sm sm:leading-6"
+                  className="block w-full rounded-lg border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:ring-blue-600"
+                  placeholder="operator@netpro.local"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="password"
-                  className="block text-base font-medium leading-6 text-gray-900"
-                >
-                  Password
-                </label>
-                {/* <div className="text-sm">
-                  <a
-                    href="#"
-                    className="font-semibold text-indigo-600 hover:text-indigo-500"
-                  >
-                    Forgot password?
-                  </a>
-                </div> */}
-              </div>
-              <div className="mt-2">
+              <label
+                htmlFor="password"
+                className="block text-sm font-semibold text-slate-700"
+              >
+                Password
+              </label>
+              <div className="mt-1.5">
                 <input
                   id="password"
                   name="password"
                   type="password"
                   autoComplete="current-password"
-                  onChange={(event) => setPassword(event.target.value)}
                   required
-                  className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-red-primary sm:text-sm sm:leading-6"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="block w-full rounded-lg border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:ring-blue-600"
+                  placeholder="••••••••"
                 />
               </div>
             </div>
 
-            <div>
-              <button
-                type="submit"
-                onClick={handleSubmit}
-                className="flex w-full justify-center rounded-md bg-red-primary px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-primary"
-              >
-                Sign in
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="flex w-full justify-center rounded-lg bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              Sign in
+            </button>
           </form>
 
-          <p className="mt-10 text-center text-sm text-gray-500">
+          <p className="mt-6 text-center text-sm text-slate-500">
             Not a member?{" "}
-            <a
-              href=""
-              className="font-semibold leading-6 text-red-primary hover:text-red-500"
-              onClick={() => {
-                navigateTo("register");
-              }}
+            <Link
+              to="/register"
+              className="font-semibold text-blue-600 hover:text-blue-700"
             >
               Register here
-            </a>
+            </Link>
           </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }

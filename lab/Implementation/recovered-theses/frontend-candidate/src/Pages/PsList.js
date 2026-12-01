@@ -3,10 +3,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import PolicyServerCard from "../components/PSCard";
 import AddNewDevice from "../components/AddNewDevice";
-import ProgressSpinner from "../components/ProgressSpinner"; // Import ProgressSpinner component
+import ProgressSpinner from "../components/ProgressSpinner";
 import { Dropdown } from "primereact/dropdown";
 
-let cachedNpbCards = null;
 let cachedPolicyServerCards = null;
 
 const PsList = () => {
@@ -15,50 +14,46 @@ const PsList = () => {
   const [policyServerCards, setPolicyServerCards] = useState([]);
   const [isAddNewDeviceOpen, setIsAddNewDeviceOpen] = useState(false);
   const [sortPs, setSortPs] = useState(null);
-  const [loading, setLoading] = useState(true); // Loading state for initial data fetch
+  const [loading, setLoading] = useState(true);
   const token = localStorage.getItem("token");
-  if (!token) {
-    navigateTo("/");
-  }
+
+  useEffect(() => {
+    if (!token) navigateTo("/");
+  }, [navigateTo, token]);
+
   const items = [
     { name: "Name", value: "name" },
     { name: "Status", value: "status" },
-    { name: "Creation Data", value: "createdAt" },
-    // Add more items as needed
+    { name: "Creation Date", value: "createdAt" },
   ];
 
   useEffect(() => {
-    // Restore state when coming back from another page
     const state = location.state;
-    if (state) {
+    if (state?.policyServerCards) {
       setPolicyServerCards(state.policyServerCards);
-      setLoading(false); // Set loading to false after restoring state
+      setLoading(false);
     } else {
-      fetchData(); // Fetch data only if no state found (initial page load)
+      fetchData();
     }
   }, [location.state]);
 
   useEffect(() => {
-    const intervalId = setInterval(updateData, 10000); // Fetch data every 10 seconds
-    return () => clearInterval(intervalId); // Cleanup interval on unmount
-  }, []); // Empty dependency array ensures useEffect runs only once on component mount
+    const intervalId = setInterval(updateData, 10000);
+    return () => clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     updateData();
-  }, [ sortPs]);
+  }, [sortPs]);
 
   const fetchData = () => {
-    if (cachedNpbCards && cachedPolicyServerCards) {
+    if (cachedPolicyServerCards) {
       setPolicyServerCards(cachedPolicyServerCards);
       setLoading(false);
     } else {
-     
-
       axios
         .get(`${process.env.REACT_APP_BASE_URL}/ps/pss`, {
-          params: {
-            sortParam: sortPs ? sortPs : "name",
-          },
+          params: { sortParam: sortPs ? sortPs : "name" },
         })
         .then((response) => {
           const data = response.data;
@@ -69,38 +64,28 @@ const PsList = () => {
           console.error("Error fetching Policy Server data: ", error);
         })
         .finally(() => {
-          setLoading(false); // Set loading to false after data fetch completes
+          setLoading(false);
         });
     }
   };
 
   const updateData = () => {
-    
-
     axios
       .get(`${process.env.REACT_APP_BASE_URL}/ps/pss`, {
-        params: {
-          sortParam: sortPs ? sortPs : "name",
-        },
+        params: { sortParam: sortPs ? sortPs : "name" },
       })
       .then((response) => {
         const data = response.data;
         setPolicyServerCards(data);
+        cachedPolicyServerCards = data;
       })
       .catch((error) => {
         console.error("Error fetching Policy Server data: ", error);
       });
   };
 
-  const openPopup = () => {
-    setIsAddNewDeviceOpen(true);
-  };
-
-  const closePopup = () => {
-    setIsAddNewDeviceOpen(false);
-  };
-
-  
+  const openPopup = () => setIsAddNewDeviceOpen(true);
+  const closePopup = () => setIsAddNewDeviceOpen(false);
 
   const handlePolicyServerCardClick = (id) => {
     navigateTo(`/dashboard/ps?id=${encodeURIComponent(id)}`, {
@@ -114,32 +99,22 @@ const PsList = () => {
 
   return (
     <div className="relative">
-      {/* Loading spinner only for initial data fetch */}
       {loading && (
-        <div className="fixed inset-0 flex items-center justify-center">
+        <div className="fixed inset-0 flex items-center justify-center bg-slate-900/10 backdrop-blur-[1px] z-30">
           <ProgressSpinner />
         </div>
       )}
 
-      <header>
-        <div className="flex items-center space-x-1 mt-3">
-          <p className="text-gray-400 font-['Helvetica'] text-lg font-normal">
-            Pages
-          </p>
-          <p className="text-gray-600 font-['Helvetica'] text-lg font-bold">
-            / Home
-          </p>
+      <header className="netpro-page-lead">
+        <div>
+          <div className="netpro-kicker">Infrastructure</div>
+          <h1 className="netpro-title">Policy Servers</h1>
+          <p>Select a policy server to inspect DPI enforcement metrics and active rules.</p>
         </div>
+        <button type="button" onClick={openPopup} className="netpro-action">
+          Add new device +
+        </button>
       </header>
-      <p className="text-gray-700 font-['Helvetica'] text-lg font-bold pb-3">
-        Dashboard
-      </p>
-      <button
-        onClick={openPopup}
-        className=" hover:bg-red-500 bg-red-primary rounded-lg shadow-lg text-white font-bold py-2 px-4"
-      >
-        Add new Devices +
-      </button>
 
       <AddNewDevice
         isOpen={isAddNewDeviceOpen}
@@ -147,35 +122,30 @@ const PsList = () => {
         onDeviceAdded={handleDeviceAdded}
       />
 
-     
-      {/* Policy Server section */}
-      <div className="w-full h-full text-gray-700 text-2xl font-bold font-['Helvetica'] pt-3 flex items-center">
-        <div className="flex w-3/4 items-center">
-          Policy Server
-         
-        </div>
-        <div className="card flex w-1/4 justify-end">
+      <section className="netpro-panel">
+        <div className="netpro-panel-heading">
+          <h2>All Policy Servers ({policyServerCards.length})</h2>
           <Dropdown
             value={sortPs}
             onChange={(e) => setSortPs(e.value)}
             options={items}
             optionLabel="name"
-            placeholder="Select a sort"
-            className="w-full md:w-14rem"
+            placeholder="Sort by"
+            className="w-44 text-sm"
           />
         </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 justify-start w-full gap-4 gap-y-4 pt-4">
-        {policyServerCards.map((card) => (
-          <div
-            key={card.id}
-            className="card-container hover:cursor-pointer "
-            onClick={() => handlePolicyServerCardClick(card.id)}
-          >
-            <PolicyServerCard {...card} />
-          </div>
-        ))}
-      </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {policyServerCards.map((card) => (
+            <div
+              key={card.id}
+              className="cursor-pointer"
+              onClick={() => handlePolicyServerCardClick(card.id)}
+            >
+              <PolicyServerCard {...card} />
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

@@ -481,3 +481,6 @@ The public repository has operational notes and integration snapshots. Reproduci
 | Release manifest | SHA-256 checksums, installation order, permitted artifact access, and tested OS versions |
 
 Verify the signed release and listed checksums before installing. The commands in this guide establish a fresh lab network and HTTPS baseline. Completing the application stage requires those inputs and a clean-host run that passes the acceptance checks.
+## Direct bridge option
+
+After the base services are running, see [Direct bridge lab](direct-bridge-lab.md) to reproduce the `.247` forwarding and passive monitoring profile. The [.80 and .247 comparison](../evidence/direct-path-comparison.json) records the two reference layouts separately.

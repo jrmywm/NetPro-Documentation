@@ -1,24 +1,18 @@
 import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
-import generateConfigFileContent from "./GenerateConfigFileContent"; // Import the function
+import generateConfigFileContent from "./GenerateConfigFileContent";
 import { Toast } from "primereact/toast";
 
 const AddNewDevice = ({ isOpen, onClose, onDeviceAdded }) => {
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
-  // const [ipAdd, setIpAdd] = useState("");
   const [periodStats, setPeriodStats] = useState("");
   const [periodSend, setPeriodSend] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const toast = useRef(null);
 
-  const handleNextPage = () => {
-    setCurrentPage(2);
-  };
-
-  const handlePrevPage = () => {
-    setCurrentPage(1);
-  };
+  const handleNextPage = () => setCurrentPage(2);
+  const handlePrevPage = () => setCurrentPage(1);
 
   useEffect(() => {
     if (isOpen) {
@@ -34,54 +28,40 @@ const AddNewDevice = ({ isOpen, onClose, onDeviceAdded }) => {
     event.preventDefault();
     try {
       if (currentPage === 1) {
-        // If it's the first page, move to the second page
         handleNextPage();
         return;
       }
 
-      // Create NPB
       const npbResponse = await axios.post(
         `${process.env.REACT_APP_BASE_URL}/npb/createnpb`,
         { name, location }
       );
-      const npbId = npbResponse.data.id; // Extract NPB ID from the response
+      const npbId = npbResponse.data.id;
 
-      // Create PS
       const psResponse = await axios.post(
         `${process.env.REACT_APP_BASE_URL}/ps/createps`,
         { name, location }
       );
-      const psId = psResponse.data.id; // Extract PS ID from the response
+      const psId = psResponse.data.id;
 
-      // Generate configuration file content
       const configFileContent = generateConfigFileContent(
         npbId,
-        psId, // Ensure psId is declared before using it
+        psId,
         process.env.REACT_APP_BASE_URL,
         periodStats,
         periodSend
       );
 
-      // Create a Blob from the configuration content
       const blob = new Blob([configFileContent], { type: "text/plain" });
-
-      // Create a URL for the Blob
       const url = URL.createObjectURL(blob);
-
-      // Create a temporary link element
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", "config.cfg"); // Set the filename for download
+      link.setAttribute("download", "config.cfg");
       document.body.appendChild(link);
-
-      // Click the link to trigger the download
       link.click();
-
-      // Cleanup: Remove the temporary link and revoke the URL
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      // Static configuration values
       const staticConfigValues = {
         maxPacketLen: 1500,
         rxRingSize: 1024,
@@ -94,27 +74,22 @@ const AddNewDevice = ({ isOpen, onClose, onDeviceAdded }) => {
         statFileExt: ".csv",
       };
 
-      // Combine static and dynamic values
       const configData = {
-        npbId: npbId,
-        psId: psId,
+        npbId,
+        psId,
         hostname: process.env.REACT_APP_BASE_URL,
         ...staticConfigValues,
         timerPeriodStats: periodStats,
         timerPeriodSend: periodSend,
       };
 
-      // Post the combined config data
       await axios.post(
         `${process.env.REACT_APP_BASE_URL}/config/create`,
         configData
       );
 
-      // Reload data after adding a new device
       onDeviceAdded();
-
-      // Close the popup after successful submission
-      onClose(); // <-- Close the popup here
+      onClose();
 
       toast.current.show({
         severity: "success",
@@ -134,107 +109,91 @@ const AddNewDevice = ({ isOpen, onClose, onDeviceAdded }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex justify-center items-center bg-black bg-opacity-50 z-50">
+    <div className="fixed inset-0 flex justify-center items-center bg-slate-900/50 backdrop-blur-sm z-50 p-4">
       <Toast ref={toast} />
-      <div className="bg-white p-8 rounded-lg w-screen max-w-screen-sm">
+      <div className="bg-white border border-slate-200 shadow-xl p-6 sm:p-7 rounded-2xl w-full max-w-lg">
         {currentPage === 1 && (
           <>
-            <h2 className="text-2xl font-bold mb-4">Add New Device</h2>
-            <form onSubmit={handleSubmit}>
-              {/* Form fields with adjusted width and height */}
-              <div className="mb-4">
-                <label
-                  htmlFor="name"
-                  className="block font-normal mb-1 font-['Helvetica']"
-                >
-                  Name:
+            <div className="netpro-kicker">Provisioning</div>
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Add New Device</h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-1">
+                  Name
                 </label>
                 <input
                   type="text"
                   id="name"
-                  className="border p-2 w-full rounded-md font-['Helvetica']"
+                  className="border border-slate-300 px-3 py-2 w-full rounded-lg text-sm focus:border-blue-600 focus:ring-blue-600"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. University Campus"
-                  maxLength={30} // Limit input to 30 characters
+                  maxLength={30}
                 />
               </div>
-              <div className="mb-4">
-                <label
-                  htmlFor="location"
-                  className="block font-normal mb-1 font-['Helvetica']"
-                >
-                  Location:
+              <div>
+                <label htmlFor="location" className="block text-sm font-semibold text-slate-700 mb-1">
+                  Location
                 </label>
                 <input
                   type="text"
                   id="location"
-                  className="border p-2 w-full rounded-md font-['Helvetica']"
+                  className="border border-slate-300 px-3 py-2 w-full rounded-lg text-sm focus:border-blue-600 focus:ring-blue-600"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g. Building A, Floor 1, Room 101"
-                  maxLength={60} // Limit input to 30 characters
+                  maxLength={60}
                 />
               </div>
-              <div className="mb-4">
-                <label
-                  htmlFor="periodStats"
-                  className="block font-normal mb- font-['Helvetica']"
-                >
-                  Period Stats (1-60):
-                </label>
-                <input
-                  type="number"
-                  id="periodStats"
-                  className="border p-2 w-full rounded-md font-['Helvetica']" // Adjusted height
-                  value={periodStats}
-                  onChange={(e) => {
-                    const value =
-                      e.target.value === ""
-                        ? ""
-                        : Math.min(Math.max(e.target.value, 1), 60);
-                    setPeriodStats(value);
-                  }}
-                  placeholder="Seconds in which data will be recorded (e.g data/2 seconds)"
-                  min="1"
-                  max="60"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="periodStats" className="block text-sm font-semibold text-slate-700 mb-1">
+                    Period Stats (1–60s)
+                  </label>
+                  <input
+                    type="number"
+                    id="periodStats"
+                    className="border border-slate-300 px-3 py-2 w-full rounded-lg text-sm focus:border-blue-600 focus:ring-blue-600"
+                    value={periodStats}
+                    onChange={(e) => {
+                      const value = e.target.value === "" ? "" : Math.min(Math.max(e.target.value, 1), 60);
+                      setPeriodStats(value);
+                    }}
+                    placeholder="e.g. 2 seconds"
+                    min="1"
+                    max="60"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="periodSend" className="block text-sm font-semibold text-slate-700 mb-1">
+                    Period Send (1–60m)
+                  </label>
+                  <input
+                    type="number"
+                    id="periodSend"
+                    className="border border-slate-300 px-3 py-2 w-full rounded-lg text-sm focus:border-blue-600 focus:ring-blue-600"
+                    value={periodSend}
+                    onChange={(e) => {
+                      const value = e.target.value === "" ? "" : Math.min(Math.max(e.target.value, 1), 60);
+                      setPeriodSend(value);
+                    }}
+                    placeholder="e.g. 2 minutes"
+                    min="1"
+                    max="60"
+                  />
+                </div>
               </div>
-              <div className="mb-4">
-                <label
-                  htmlFor="periodSend"
-                  className="block font-normal mb-1 font-['Helvetica']"
-                >
-                  Period Send (1-60):
-                </label>
-                <input
-                  type="number"
-                  id="periodSend"
-                  className="border p-2 w-full rounded-md font-['Helvetica']" // Adjusted height
-                  value={periodSend}
-                  onChange={(e) => {
-                    const value =
-                      e.target.value === ""
-                        ? ""
-                        : Math.min(Math.max(e.target.value, 1), 60);
-                    setPeriodSend(value);
-                  }}
-                  placeholder="Minute in which data will be sent (e.g every 2 minutes)"
-                  min="1"
-                  max="60"
-                />
-              </div>
-              <div className="flex justify-between">
+              <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  className="text-gray-600 hover:text-gray-800"
+                  className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                   onClick={onClose}
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  className="bg-red-primary hover:bg-red-500 text-white px-4 py-2 rounded-md ml-2" // Rounded button
+                  className="netpro-action"
                   onClick={handleNextPage}
                 >
                   Next
@@ -245,22 +204,25 @@ const AddNewDevice = ({ isOpen, onClose, onDeviceAdded }) => {
         )}
         {currentPage === 2 && (
           <>
-            <h2 className="text-2xl font-bold mb-4">Confirm and Download</h2>
-            <p>Are you sure you want to add this device?</p>
-            <div className="flex justify-between mt-4">
+            <div className="netpro-kicker">Confirmation</div>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">Confirm and Download</h2>
+            <p className="text-sm text-slate-600 mb-5">
+              Create the paired Packet Broker and Policy Server records for <strong>{name || "this device"}</strong> and download <code className="font-mono text-xs">config.cfg</code>?
+            </p>
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
-                className="text-gray-600 hover:text-gray-800"
+                className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 onClick={handlePrevPage}
               >
                 Back
               </button>
               <button
                 type="submit"
-                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md ml-2" // Rounded button
+                className="netpro-action"
                 onClick={handleSubmit}
               >
-                Confirm & Download
+                Confirm &amp; Download
               </button>
             </div>
           </>

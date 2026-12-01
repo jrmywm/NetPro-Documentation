@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Cards from "../components/Card";
-import LineChart from "../components/LineChart";
+import TelemetryChart from "../components/TelemetryChart";
 import TimeRangeControls from "../components/TimeRangeControls";
 import ChartLayout from "../components/ChartLayout";
 import usePacketTimeline from "../hooks/usePacketTimeline";
@@ -9,6 +9,16 @@ import axios from "axios";
 import generateConfigFileContent from "../components/GenerateConfigFileContent";
 import ProgressSpinner from "../components/ProgressSpinner";
 import BlockedListTable from "../components/BlockedListTable";
+
+const resetSeries = [
+  { name: "Reset Client", field: "rstClient", color: "#f97316" },
+  { name: "Reset Server", field: "rstServer", color: "#1d4ed8" },
+];
+
+const inspectedSeries = [
+  { name: "RX TLS", field: "rx_i_tls_count", color: "#f97316" },
+  { name: "RX HTTP", field: "rx_i_http_count", color: "#2563eb" },
+];
 
 function Ps() {
   const location = useLocation();
@@ -57,7 +67,8 @@ function Ps() {
         if (active && !totalController.signal.aborted) setTotalsError(error.message || "Unable to load lifetime totals");
       } finally { busy = false; }
     };
-    loadIdentity(); loadTotals();
+    loadIdentity();
+    loadTotals();
     const interval = setInterval(loadTotals, 5000);
     return () => { active = false; clearInterval(interval); metaController?.abort(); totalController?.abort(); };
   }, [id]);
@@ -78,39 +89,109 @@ function Ps() {
       const { npbId, psId, hostname, timerPeriodStats, timerPeriodSend } = response.data;
       const content = generateConfigFileContent(npbId, psId, hostname, timerPeriodStats, timerPeriodSend);
       const url = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
-      const link = document.createElement("a"); link.href = url; link.download = "config.cfg";
-      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "config.cfg";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
     } catch (error) { console.error("Error downloading config: ", error); }
   };
 
-  const cards = [["HTTP Count", "rxHTTPCount"], ["TLS Count", "rxTLSCount"], ["Reset Client TLS", "rstClient"], ["Reset Server TLS", "rstServer"]];
-  const charts = [
-    { id: "rst-client", title: "TCP Reset Client", field: "rstClient" },
-    { id: "rst-server", title: "TCP Reset Server", field: "rstServer" },
-    { id: "rx-http", title: "RX HTTP Count", field: "rx_i_http_count" },
-    { id: "rx-tls", title: "RX TLS Count", field: "rx_i_tls_count" },
+  const cards = [
+    ["HTTP Count", "rxHTTPCount"],
+    ["TLS Count", "rxTLSCount"],
+    ["Reset Client TLS", "rstClient"],
+    ["Reset Server TLS", "rstServer"],
   ];
-  return <div className="relative">
-    {initialLoading && <div className="fixed inset-0 flex items-center justify-center"><ProgressSpinner /></div>}
-    {!initialLoading && <>
-      <header>
-        <div className="flex items-center space-x-1 mt-3"><p className="text-gray-400 text-lg">Pages</p><p className="text-gray-600 text-lg font-bold">/ Home</p></div>
-        <p className="text-gray-700 text-lg font-bold">Status</p>
-        <div className="flex"><div className="w-5/6 text-gray-600 text-2xl">Policy Server</div><div className="w-1/6 flex justify-end"><button onClick={handleDownloadConfig} className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded font-bold">Download Config</button></div></div>
-        <div className="text-black-700 text-5xl font-bold">{policyServer.name}</div>
-        <p className="text-gray-400 text-sm font-bold pt-1">ID: {policyServer.id}</p>
-        <div className="text-gray-700 italic">Location: {policyServer.location}</div>
-      </header>
-      <h2 className="mt-5 text-xl font-semibold">Lifetime totals</h2>
-      {metadataError && <p role="alert">Policy server details request failed: {metadataError}</p>}
-      {totalsError && <p role="alert">Lifetime totals request failed: {totalsError}</p>}
-      <div className="flex flex-wrap gap-5 py-4">{cards.map(([label, key]) => <Cards key={key} hitType={label} number={totalPacket?.[key] ?? "—"} packet="Packet" />)}</div>
-      <h2 className="mt-6 text-xl font-semibold">Packets per sample · selected time window</h2>
-      <TimeRangeControls timeline={timeline} />
-      <ChartLayout storageKey="ps-chart-layout-v1" charts={charts.map(({ id: chartId, title, field }) => ({ id: chartId, title, content: <LineChart title={title} packetData={timeline.samples.map((row) => ({ time: row._time, value: row[field] }))} loading={timeline.loading} windowStart={timeline.windowStart} windowEnd={timeline.windowEnd} onZoom={timeline.pauseForZoom} /> }))} />
-      <div className="w-full pt-10 pr-10 shadow-sm"><BlockedListTable id={id} /></div>
-    </>}
-  </div>;
+
+  const idleAction = timeline.selection.preset === "5m"
+    ? { label: "Switch to 1 hour", onClick: () => timeline.choosePreset("1h") }
+    : null;
+
+  return (
+    <div className="relative">
+      {initialLoading && (
+        <div className="fixed inset-0 flex items-center justify-center bg-slate-900/10 backdrop-blur-[1px] z-30">
+          <ProgressSpinner />
+        </div>
+      )}
+      {!initialLoading && (
+        <>
+          <header className="netpro-device-head">
+            <div>
+              <div className="netpro-kicker">Network operations</div>
+              <h1 className="netpro-title">Policy Server</h1>
+              <div className="netpro-meta-pills">
+                {policyServer.name && <span className="netpro-meta-pill font-semibold text-slate-800">{policyServer.name}</span>}
+                {policyServer.location && <span className="netpro-meta-pill">{policyServer.location}</span>}
+                {policyServer.id && <span className="netpro-meta-pill netpro-mono">{policyServer.id}</span>}
+              </div>
+            </div>
+            <button type="button" onClick={handleDownloadConfig} className="netpro-action">Download config</button>
+          </header>
+
+          <h2 className="netpro-section-heading">Lifetime totals</h2>
+          {metadataError && <p role="alert" className="text-sm text-red-700 mb-2">Policy server details request failed: {metadataError}</p>}
+          {totalsError && <p role="alert" className="text-sm text-red-700 mb-2">Lifetime totals request failed: {totalsError}</p>}
+          <div className="netpro-device-stats">
+            {cards.map(([label, key]) => (
+              <Cards key={key} hitType={label} number={totalPacket?.[key] ?? "—"} packet="Packets" />
+            ))}
+          </div>
+
+          <h2 className="netpro-section-heading">Traffic telemetry</h2>
+          <TimeRangeControls timeline={timeline} />
+          <ChartLayout
+            storageKey="ps-chart-layout-v2"
+            charts={[
+              {
+                id: "resets",
+                title: "TCP Resets (Enforcement)",
+                content: (
+                  <TelemetryChart
+                    title="TCP Resets (Enforcement)"
+                    subtitle="Active connection teardown packets"
+                    samples={timeline.samples}
+                    series={resetSeries}
+                    loading={timeline.loading}
+                    windowStart={timeline.windowStart}
+                    windowEnd={timeline.windowEnd}
+                    onZoom={timeline.pauseForZoom}
+                    insideLayout
+                    idleAction={idleAction}
+                  />
+                ),
+              },
+              {
+                id: "inspected",
+                title: "Inspected Traffic (RX)",
+                content: (
+                  <TelemetryChart
+                    title="Inspected Traffic (RX)"
+                    subtitle="Packets received for DPI inspection"
+                    samples={timeline.samples}
+                    series={inspectedSeries}
+                    loading={timeline.loading}
+                    windowStart={timeline.windowStart}
+                    windowEnd={timeline.windowEnd}
+                    onZoom={timeline.pauseForZoom}
+                    insideLayout
+                    idleAction={idleAction}
+                  />
+                ),
+              },
+            ]}
+          />
+
+          <div className="netpro-panel netpro-recent">
+            <BlockedListTable id={id} />
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
 
 export default Ps;

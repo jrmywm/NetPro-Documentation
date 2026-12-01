@@ -1,58 +1,29 @@
 import React from "react";
 
-const HomeCard = ({ id, name, status, location }) => {
-  // Set a threshold for word length before truncating
-  const maxWordLength = 31;
+const truncate = (str, max) => {
+  const value = String(str || "");
+  if (value.length <= max) return value;
+  return value.slice(0, max).trimEnd() + "…";
+};
 
-  // Truncate long words and add "..." if necessary, considering one newline character
-  const truncateString = (str, max) => {
-    if (str.length > max) {
-      const truncated = str.slice(0, max);
-      const lastSpaceIndex = truncated.lastIndexOf(" ");
-      const lastNewlineIndex = truncated.lastIndexOf("\n");
-      const indexToUse = Math.max(lastSpaceIndex, lastNewlineIndex, 0);
-      return truncated.slice(0, indexToUse) + "...";
-    }
-    return str;
-  };
-
-  const maxWordTitleLength = 15;
-
-  const truncateTitleString = (str, max) => {
-    if (str.length > max) {
-      return str.slice(0, max) + "...";
-    }
-    return str;
-  };
-
+const NPBCard = ({ name, status, location }) => {
+  const isHealthy = status === "Active";
   return (
-    <div
-      style={{ borderRadius: "10px" }}
-      className="shadow-lg container p-4 w-60 xl:w-72 h-40 bg-white-primary"
-    >
-      <div className="row">
-        <h1 className="text-black text-base xl:text-lg font-['Helvetica']">
-          Packet Broker
-        </h1>
-        <h2 className="text-lg xl:text-2xl font-['Helvetica'] font-bold">
-          {truncateTitleString(name, maxWordTitleLength)}
-        </h2>
-        <h1 className="text-gray-700 text-base font-['Helvetica']">
-          {truncateString(location, maxWordLength)}
-        </h1>
-        <div
-          style={{
-            backgroundColor: status === "Active" ? "#E2FBD7" : "#FBD7D7",
-            borderRadius: "3px",
-          }}
-          className=" w-16 mt-2 text-center text-sm font-['Helvetica'] font-normal"
-        >
-          {" "}
-          {status}
-        </div>
+    <article className="group rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition-all duration-150 hover:border-blue-300 hover:bg-white hover:shadow-md">
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <span className="netpro-badge blue">Packet Broker</span>
+        <span className={isHealthy ? "netpro-badge healthy" : "netpro-badge"}>
+          {status || "Unknown"}
+        </span>
       </div>
-    </div>
+      <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+        {truncate(name || "Unnamed NPB", 22)}
+      </h3>
+      <p className="mt-1 text-sm text-slate-500 min-h-[1.25rem]">
+        {truncate(location || "No location", 34)}
+      </p>
+    </article>
   );
 };
 
-export default HomeCard;
+export default NPBCard;
