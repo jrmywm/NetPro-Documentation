@@ -9,6 +9,7 @@ Gunakan [panduan replikasi UAS](docs/uas-replication.md) untuk memasang baseline
 - [Setup VM Client dan jaringan .247](docs/uas-replication.md#3-nyalakan-client-caddy-dan-monitor-247)
 - [Paket deployment, konfigurasi, dan pemulihan](docs/deployment-uas.md)
 - [Manual operator](docs/user-guide.md), [panduan video demo](docs/demo-video.md), dan [checklist pengujian](release/acceptance.md)
+- [Unduh promo dan demo CSV](https://github.com/jrmywm/NetPro-Documentation/releases/tag/uas-final)
 
 ## Target topology
 

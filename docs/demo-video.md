@@ -1,6 +1,7 @@
 # Paket video demo NetPro
 
-**NetPro-Full-Promo-UAS.mp4** berdurasi 2 menit 48,5 detik. Gunakan untuk memperkenalkan masalah, cara kerja, dan dashboard. **NetPro-CSV-Demo-UAS.mp4** berdurasi 24,6 detik. Putar sebagai tambahan saat menunjukkan pengelolaan policy. File video dibagikan melalui paket presentasi tim.
+- **Promo NetPro UAS**, 2 menit 48,5 detik. Memperkenalkan masalah, cara kerja, dan dashboard. [Unduh promo 1080p](https://github.com/jrmywm/NetPro-Documentation/releases/download/uas-final/NetPro-Full-Promo-UAS.mp4)
+- **Demo impor CSV**, 24,6 detik. Memperlihatkan alur pengelolaan policy pada dashboard. [Unduh demo CSV 1080p](https://github.com/jrmywm/NetPro-Documentation/releases/download/uas-final/NetPro-CSV-Demo-UAS.mp4)
 
 | Bagian promo | Perkiraan waktu | Yang terlihat |
 | --- | --- | --- |
