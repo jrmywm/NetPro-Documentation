@@ -2,7 +2,7 @@
 
 `uas-final` membekukan rilis yang teramati di lab. [Manifest rilis](../release/frozen-baseline.json) mencatat hash executable yang sedang berjalan dan hash aset dashboard yang disajikan oleh nginx. Checkout aktif backend, NPB, dan Policy Server memiliki perubahan lokal. Commit checkout membantu menelusuri asalnya, sedangkan hash menunjukkan artefak yang teramati.
 
-Untuk memasang komponen yang sudah dipaketkan dengan satu perintah di setiap VM, gunakan [quickstart VM](vm-quickstart.md) dari branch `main`. Skrip bootstrap ditambahkan setelah tag `uas-final` dibekukan.
+Untuk memasang komponen yang sudah dipaketkan dengan satu perintah di setiap VM, gunakan [quickstart VM](vm-quickstart.md) dari branch `main`. Skrip bootstrap ditambahkan setelah tag `uas-final` dibekukan. [Status executable dan kelengkapan Policy Server](executable-readiness.md) menjelaskan komponen yang tersedia untuk VM baru.
 
 | Peran | Isi paket |
 | --- | --- |

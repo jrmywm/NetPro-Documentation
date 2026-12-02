@@ -50,7 +50,7 @@ Management memasang Docker/Compose, membuat secret dan sertifikat baru, memeriks
 
 NPB memasang DPDK 22.11.2 dari arsip yang diverifikasi, lalu menyalin binary yang cocok dengan manifest `uas-final`. Unit NPB **belum diaktifkan** karena ID perangkat, alamat API, adapter DPDK, dan alokasi CPU berbeda pada setiap PC. Isi `/var/lib/netpro/npb/config/config.cfg` dan `/etc/netpro/npb.env` setelah perangkat terdaftar di dashboard, lalu periksa dengan `sudo systemctl enable --now netpro-npb` dan `sudo systemctl is-active netpro-npb`. Simpan konfigurasi sebelumnya jika mengulang pemasangan.
 
-Paket ini belum berisi executable Policy Server yang cocok dengan proses referensi. VM monitor dapat disiapkan sekarang, tetapi menyiapkan NIC monitor tidak sama dengan memasang layanan Policy Server. Identitas executable referensi tercatat di [manifest rilis](../release/frozen-baseline.json). Dapatkan bundle yang cocok dan lakukan uji integrasi terpisah sebelum menyebut pemasangan VM baru lengkap.
+Paket ini belum berisi executable Policy Server yang cocok dengan proses referensi. VM monitor dapat disiapkan sekarang, tetapi menyiapkan NIC monitor tidak sama dengan memasang layanan Policy Server. Lihat [status executable dan hash Policy Server](executable-readiness.md). Pemasangan seluruh VM dari clone repo belum lengkap.
 
 ## 3. Verifikasi setelah konfigurasi
 
