@@ -1,0 +1,5 @@
+domain,ip_add,name,category
+demo-one.netpro.example,,Demo one,Other
+demo-one.netpro.example,,Demo one,Other
+demo-two.netpro.example,,Demo two,Other
+,,Missing required domain,Other

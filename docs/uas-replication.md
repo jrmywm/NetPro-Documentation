@@ -1,6 +1,6 @@
 # Replikasi NetPro UAS dari VM kosong
 
-Ikuti panduan ini untuk memasang baseline `uas-final` pada PC lain. Mulai dari Management dan jalur lab .247. Tambahkan paket NPB dan Policy Server saat lanjut ke uji integrasi. Source dan paket deployment berada di repo privat, jadi pastikan akun GitHub penguji sudah diberi akses baca. [Rilis privat `uas-final`, commit `e35281a`](https://github.com/jrmywm/Netpro-Guide/tree/uas-final)
+Ikuti panduan ini untuk memasang baseline `uas-final` pada PC lain. Mulai dari Management dan jalur lab .247. Tambahkan paket NPB dan Policy Server saat lanjut ke uji integrasi. Source, installer, dan bukti uji tersedia langsung di NetPro-Documentation. [Rilis `uas-final`](https://github.com/jrmywm/NetPro-Documentation/tree/uas-final)
 
 ## 1. Buat VM dan sambungkan adapter
 
@@ -28,12 +28,12 @@ sudo systemctl enable --now ssh docker
 sudo docker compose version
 ```
 
-Masih pada Management, clone tag persis ini memakai akun GitHub yang mendapat akses. Gunakan credential helper yang disetujui atau URL SSH repo bila akses SSH GitHub sudah disiapkan.
+Masih pada Management, clone tag ini dari NetPro-Documentation.
 
 ```bash
-git clone --branch uas-final --single-branch https://github.com/jrmywm/Netpro-Guide.git netpro-uas-final
+git clone --branch uas-final --single-branch https://github.com/jrmywm/NetPro-Documentation.git netpro-uas-final
 cd netpro-uas-final
-git rev-parse --short HEAD
+git describe --tags --exact-match
 python3 deployment/verify-assets.py
 cd deployment/management
 bash prepare.sh
@@ -43,7 +43,7 @@ sudo docker compose ps
 python3 check.py
 ```
 
-Pastikan commit-nya `e35281a` dan **26 checksum lulus**. Halaman dashboard dan CSV harus memberi **HTTPS 200**, sementara API CSV tanpa login memberi **401**. `prepare.sh` membuat kredensial dan sertifikat untuk instalasi baru. Jalankan sekali. `schema.sql` dipakai saat volume PostgreSQL pertama kali dibuat. [Panduan privat untuk konfigurasi, backup, dan pemulihan](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/docs/deployment-uas.md)
+Pastikan tag-nya `uas-final` dan **26 checksum lulus**. Halaman dashboard dan CSV harus memberi **HTTPS 200**, sementara API CSV tanpa login memberi **401**. `prepare.sh` membuat kredensial dan sertifikat untuk instalasi baru. Jalankan sekali. `schema.sql` dipakai saat volume PostgreSQL pertama kali dibuat. [Konfigurasi, backup, dan pemulihan](deployment-uas.md)
 
 Dashboard default tersedia di `https://localhost:3443` pada Management. Dari terminal PC penguji, buka tunnel berikut. Ganti `USER` dan `MANAGEMENT_VM_IP` dengan akun SSH dan alamat manajemen yang baru, lalu buka URL tadi di browser. Pada koneksi SSH pertama, cocokkan fingerprint host dengan `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` dari console VM.
 
@@ -54,6 +54,8 @@ ssh -N -L 3443:127.0.0.1:3443 USER@MANAGEMENT_VM_IP
 Gunakan salinan `deployment/management/tls/server.crt` dari VM sendiri bila perlu mempercayai sertifikat lab pada browser PC penguji. Verifikasi fingerprint dari console VM sebelum menambahkannya. Sertifikat publik `server.crt` cukup untuk langkah ini.
 
 ## 3. Nyalakan Client, Caddy, dan monitor .247
+
+Kalau tugasmu hanya menyiapkan **VM Client**, mulai di sini. Ambil [installer profil .247](../lab/Testing/direct-bridge/install-guest-profile.sh) dari repo ini, lalu jalankan baris **Client** setelah menyambungkan adapter. Untuk tes curl, Gateway/Caddy juga perlu menyala.
 
 Pada ketiga guest, aktifkan OpenSSH pada adapter manajemen. Jalankan instalasi paket dari baris yang sesuai.
 
@@ -93,7 +95,7 @@ Route harus melewati NIC data secara langsung dan Caddy harus menjawab **HTTP 20
 sudo tcpdump -nn -i ens37 'tcp and host 172.26.247.11 and host 172.26.247.12 and port 18080'
 ```
 
-Untuk hasil 100 request yang tersimpan, gunakan `lab/Testing/direct-bridge/verify_running_profile.py` dari paket privat. Script memakai SSH host keys yang sudah dipercaya dan membutuhkan akses sudo ke capture monitor. Jalankan dari root checkout pada PC penguji setelah memasang Paramiko.
+Untuk hasil 100 request yang tersimpan, gunakan [skrip verifikasi .247](../lab/Testing/direct-bridge/verify_running_profile.py). Skrip memakai SSH host keys yang sudah dipercaya dan membutuhkan akses sudo ke capture monitor. Jalankan dari root checkout pada PC penguji setelah memasang Paramiko.
 
 ```bash
 python3 -m venv .venv
@@ -109,16 +111,16 @@ Pada Windows PowerShell, buat venv dengan `py -m venv .venv`, lalu gunakan `.\.v
 ## 4. Uji alur operator
 
 1. Pada database kosong, buka **Register here** di halaman login untuk membuat akun demo. Setelah login HTTPS berhasil, buka **Overview**, **CSV imports**, dan **Blocklist**. Grafik pada dashboard akan terisi setelah perangkat mengirim telemetri.
-2. Unggah `examples/csv-validation.csv` dari paket privat. Untuk database baru, periksa **4 baris, 2 valid unik, 1 duplikat, 1 invalid**. Setelah tinjau dan aktivasi disetujui pada lab, periksa **Stored 2** dan **Kafka published 2**.
+2. Unggah [CSV contoh](../examples/csv-validation.csv). Untuk database baru, periksa **4 baris, 2 valid unik, 1 duplikat, 1 invalid**. Setelah tinjau dan aktivasi disetujui pada lab, periksa **Stored 2** dan **Kafka published 2**.
 3. Cek **Enforcement** untuk melihat status opsi QUIC beta dan Gateway firewall. Dokumentasikan `Unavailable` sesuai status yang tampil jika integrasi gateway tidak terhubung.
 
-Publikasi CSV mengonfirmasi Kafka menerima pembaruan policy. Uji .247 mengonfirmasi forwarding dan salinan paket dua arah. Gunakan bukti terpisah saat memverifikasi penerapan policy di perangkat. [Manual operator privat](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/docs/user-guide.md)
+Publikasi CSV mengonfirmasi Kafka menerima pembaruan policy. Uji .247 mengonfirmasi forwarding dan salinan paket dua arah. Gunakan bukti terpisah saat memverifikasi penerapan policy di perangkat. [Manual operator](user-guide.md)
 
 ## 5. Lanjutkan instalasi NPB dan Policy Server
 
-Untuk NPB, ikuti bagian NPB pada panduan privat. Jalankan verifikasi hash, siapkan DPDK 22.11.2, lalu isi ID perangkat, URL Management yang dapat dijangkau, dan pemetaan adapter salinan milik host penguji sebelum mengaktifkan unit. Simpan output `systemctl is-active netpro-npb` dan tangkapan statistik jika sampel sudah muncul. [Paket NPB dan konfigurasi](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/docs/deployment-uas.md#npb-pada-vm-x86_64)
+Untuk NPB, jalankan verifikasi hash, siapkan DPDK 22.11.2, lalu isi ID perangkat, URL Management yang dapat dijangkau, dan pemetaan adapter salinan milik host penguji sebelum mengaktifkan unit. Simpan output `systemctl is-active netpro-npb` dan tangkapan statistik jika sampel sudah muncul. [Paket NPB dan konfigurasi](deployment-uas.md#npb-pada-vm-x86_64)
 
-Untuk Policy Server, minta paket dari pemilik komponen dan cocokkan SHA-256 dengan manifest `uas-final`. Paket privat saat ini memuat identitas terverifikasi dari proses yang aktif di lab. Instalasi terintegrasi menunggu bundle tersebut. Siapkan konfigurasi Zabbix dan receiver yang sesuai bila dipakai pada host baru. [Manifest versi privat](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/release/frozen-baseline.json)
+Untuk Policy Server, minta paket dari pemilik komponen dan cocokkan SHA-256 dengan manifest `uas-final`. Manifest memuat identitas terverifikasi dari proses yang aktif di lab. Instalasi terintegrasi menunggu bundle tersebut. Siapkan konfigurasi Zabbix dan receiver yang sesuai bila dipakai pada host baru. [Manifest versi](../release/frozen-baseline.json)
 
 ## 6. Catat hasil PC kedua
 
@@ -130,11 +132,11 @@ Untuk Policy Server, minta paket dari pemilik komponen dan cocokkan SHA-256 deng
 | Setelah reboot terjadwal | Ulangi `check.py`, status `netpro-direct-bridge-lab` di ketiga VM, serta curl dan capture |
 | Integrasi komponen | Status NPB dan Policy Server, telemetri, dan bukti Zabbix jika dikonfigurasi |
 
-Di host referensi, Management lulus uji volume kosong, login, publikasi dua policy contoh ke Kafka, dan restart. Jalur .247 lulus 100 request dan capture dua arah. Uji keseluruhan dari VM kosong di PC kedua masih terbuka. [Checklist rilis privat](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/release/acceptance.md) · [Bukti Management](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/evidence/uas-final-management-check.json) · [Bukti .247](https://github.com/jrmywm/Netpro-Guide/blob/uas-final/evidence/direct-bridge-running-profile.json)
+Di host referensi, Management lulus uji volume kosong, login, publikasi dua policy contoh ke Kafka, dan restart. Jalur .247 lulus 100 request dan capture dua arah. Uji keseluruhan dari VM kosong di PC kedua masih terbuka. [Checklist rilis](../release/acceptance.md) · [Bukti Management](../evidence/uas-final-management-check.json) · [Bukti .247](../evidence/direct-bridge-running-profile.json)
 
 ## Jika terhenti
 
-- **Clone gagal dengan `Repository not found`.** Cek bahwa Git memakai akun yang sudah punya akses ke Netpro-Guide dan undangan akses sudah diterima.
+- **Clone gagal.** Cek URL `https://github.com/jrmywm/NetPro-Documentation.git` dan nama tag `uas-final`.
 - **Dashboard memberi 502 atau API belum siap.** Dari `deployment/management`, cek `sudo docker compose ps` dan `sudo docker compose logs --tail 60 backend postgres kafka dashboard`. Gunakan output untuk melihat layanan mana yang belum siap.
 - **Curl .247 gagal.** Cocokkan alamat dan MAC adapter, pastikan Client dan Gateway ada di LAN segment yang sama, lalu cek `systemctl status netpro-direct-bridge-lab` pada Gateway. Caddy yang sehat harus mendengarkan pada `172.26.247.12:18080`.
 - **HTTP 200 tetapi monitor kosong.** Periksa NIC dan filter capture dari langkah 3. Jika capture tetap kosong, simpan hasil sebagai forwarding yang lulus dan visibilitas yang masih perlu diperiksa pada host tersebut.

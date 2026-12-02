@@ -1,0 +1,39 @@
+{
+  "release": "uas-final",
+  "date_local": "2026-12-02",
+  "scope": "Isolated local Docker Compose project with newly initialized volumes; Management only",
+  "docker_engine": "27.4.0",
+  "docker_compose": "2.31.0-desktop.2",
+  "runtime": {
+    "node": "18.19.1",
+    "npm": "9.2.0",
+    "postgresql": "16.15",
+    "kafka": "3.6.1",
+    "nginx": "1.24.0"
+  },
+  "dashboard": {
+    "https_with_verified_certificate": true,
+    "index_matches_running_lab": true,
+    "csv_route_matches_index": true,
+    "main_js_matches_running_lab": true,
+    "unauthenticated_csv_endpoint_status": 401
+  },
+  "operator_workflow": {
+    "account_created": true,
+    "login_succeeded": true,
+    "csv_input_rows": 4,
+    "valid_unique": 2,
+    "duplicates": 1,
+    "invalid": 1,
+    "stored": 2,
+    "kafka_published": 2,
+    "csv_job_status": "completed"
+  },
+  "restart": {
+    "method": "Compose stop followed by start with the same volumes",
+    "health_checks_passed": true,
+    "published_event_records_before": 2,
+    "published_event_records_after": 2
+  },
+  "native_npb_binary_sha256_verified": true
+}

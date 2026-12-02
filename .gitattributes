@@ -11,3 +11,10 @@ scripts/virtual-tap-live-test/* text eol=lf
 evidence/virtual-tap-live-test/*.txt whitespace=-blank-at-eol,-blank-at-eof
 evidence/frontend-2026-10-03/*.txt whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 evidence/virtual-tap-active-test/*.txt whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+deployment/**/*.sh text eol=lf
+lab/Testing/direct-bridge/*.sh text eol=lf
+deployment/npb/artifacts/netpro-npb -text
+deployment/npb/source/* -text
+deployment/management/dashboard/** -text -diff
+deployment/management/backend/package-lock.json -text
+deployment/management/schema.sql -text

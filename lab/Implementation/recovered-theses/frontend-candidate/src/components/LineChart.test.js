@@ -23,7 +23,10 @@ test("sorts API timestamps, displays local time labels, and preserves zero count
   const props = chartProps();
   expect(props.options.xaxis).toMatchObject({ type: "numeric", tickAmount: 6 });
   expect(props.options.xaxis.labels.rotate).toBe(0);
-  expect(props.options.xaxis.labels.formatter(new Date(time).getTime())).toContain(":");
+  const expectedLocalTime = new Intl.DateTimeFormat(undefined, {
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).format(new Date(time));
+  expect(props.options.xaxis.labels.formatter(new Date(time).getTime())).toBe(expectedLocalTime);
   expect(props.options.tooltip.x.formatter(new Date(time).getTime())).toContain("2026");
   expect(screen.getByText((content) => content.startsWith("Date: ") && content.includes(" · Timezone: "))).toBeTruthy();
   expect(props.series[0].data).toEqual([

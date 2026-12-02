@@ -1,0 +1,9 @@
+FROM node:18.19.1-bookworm-slim@sha256:246bf34b0c7cf8d9ff7cbe0c1ff44b178051f06c432c8e7df1645f1bd20b0352
+WORKDIR /srv/netpro
+COPY deployment/management/backend/package*.json ./
+COPY deployment/management/backend/src/integration/runtime/package*.json ./src/integration/runtime/
+RUN npm install --global npm@9.2.0 --no-audit --no-fund \
+    && npm ci --omit=dev --no-audit --no-fund \
+    && npm ci --prefix src/integration/runtime --omit=dev --no-audit --no-fund
+COPY deployment/management/backend/ ./
+CMD ["node", "index.js"]

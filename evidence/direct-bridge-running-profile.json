@@ -1,0 +1,20 @@
+{
+  "recorded_utc": "2026-12-01T23:37:16.107640+00:00",
+  "bounded_scope": "Installed direct bridge profile, HTTP forwarding and passive observation",
+  "service_enabled_and_active": {
+    "client": true,
+    "server": true,
+    "monitor": true
+  },
+  "client_route": "172.26.247.12 from 172.26.247.11 dev ens39 uid 1000 ",
+  "monitor_nic": "ens37",
+  "monitor_nic_has_global_ipv4": false,
+  "http_200": 100,
+  "p50_ms": 4.999,
+  "p95_ms": 8.121,
+  "monitor_packets": {
+    "client_to_gateway": 606,
+    "gateway_to_client": 404,
+    "capture_kernel_drops": 0
+  }
+}

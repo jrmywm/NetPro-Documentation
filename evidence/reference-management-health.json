@@ -1,0 +1,25 @@
+{
+  "recorded_utc": "2026-12-01T22:58:52.736125+00:00",
+  "scope": "Read-only state on reference lab; no login or policy changes",
+  "services": {
+    "management": {
+      "nginx": "active",
+      "netpro-backend": "active",
+      "postgresql": "active",
+      "netpro-kafka": "active",
+      "zabbix-server": "active",
+      "netpro-snmptrapd": "active"
+    },
+    "policy": {
+      "netpro-policy": "active"
+    },
+    "npb": {
+      "netpro-npb": "active"
+    }
+  },
+  "https_status": {
+    "/": "200",
+    "/dashboard/imports": "200",
+    "/api/ps/csv-imports": "401"
+  }
+}

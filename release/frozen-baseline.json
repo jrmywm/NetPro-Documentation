@@ -1,0 +1,52 @@
+{
+  "release": "uas-final",
+  "capture_date_local": "2026-12-02",
+  "components": {
+    "dashboard": {
+      "reference_source_commit": "3a5acc0d73a181db489ab98befe91b5796b9a161",
+      "observed_index_sha256": "c17051598842240c15d93addf1962cbf9a93c3b6d64d7be55d30cad3be7c99e4",
+      "assets": "deployment/management/dashboard",
+      "asset_checksums": "deployment/management/dashboard-checksums.json"
+    },
+    "management_backend": {
+      "observed_worktree_head": "af5e7c09f35723c39e61ae03a68beb16f45b92b0",
+      "observed_lockfile_sha256": "a55cfff1956fa610f5576402922b5623e0f76dc0f7a68fcea4fa7ebd28b0e82d",
+      "observed_app_file_hashes": "deployment/management/observed-backend-checksums.json",
+      "schema_only_sha256": "c1b028e55a5130e01ddd0c3315642a42ce8fab82c87425e278ec5e172806924a",
+      "packaging_config_files_changed": [
+        "index.js",
+        "src/config/dpdkDatabase.js",
+        "src/config/kafkaConfig.js",
+        "src/controllers/userController.js",
+        "src/middleware/authMiddleware.js"
+      ],
+      "node": "18.19.1",
+      "npm": "9.2.0",
+      "postgresql": "16.15",
+      "kafka": "3.6.1",
+      "nginx": "1.24.0"
+    },
+    "npb": {
+      "observed_worktree_head": "edefaf054d8c07de1ebe044532be592793a6f22e",
+      "observed_process_binary": "netpro-npb-browser-quic",
+      "observed_process_sha256": "977736f0989f396a9401c8fe3e487271bf1f978dc778c10b1d88e590b9bae46f",
+      "artifact": "deployment/npb/artifacts/netpro-npb",
+      "source_sha256": {
+        "packetBroker.c": "b471e5f8f0474d3bf85c8485da95c110e345bfe50748e452997d013824ccc957",
+        "quic_classifier.h": "82056cefee0df10894bd69f201679c24a9c7beefca9fce41b79aecf100c06752",
+        "tls_record_tracker.h": "e52d75d29585f3e2339fdfa4df4291254ec7dcc164ecb743898eaaba579d7112"
+      },
+      "artifact_architecture": "x86_64",
+      "reference_os": "Ubuntu 20.04",
+      "dpdk": "22.11.2"
+    },
+    "policy_server": {
+      "observed_worktree_head": "57a45ea74cab6b8c67d014cddd134509795fa3dc",
+      "observed_process_binary": "netpro-policy-browser-quic",
+      "observed_process_sha256": "d75660aa33ebfe57b9412f384e682ccdff904fa4be32537fec4f69be4e2167a9",
+      "artifact": null,
+      "reference_os": "Ubuntu 20.04",
+      "dpdk": "22.11.2"
+    }
+  }
+}

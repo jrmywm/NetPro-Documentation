@@ -1,0 +1,16 @@
+[Unit]
+Description=NetPro packet broker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/lib/netpro/npb
+EnvironmentFile=/etc/netpro/npb.env
+ExecStartPre=/usr/bin/test -s /var/lib/netpro/npb/config/config.cfg
+ExecStart=/opt/netpro/npb/netpro-npb $NPB_EAL_ARGS
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,91 @@
+name: netpro-management
+services:
+  postgres:
+    image: postgres:16.15-bookworm@sha256:5264710be20f409750ac6dc4e5706dcef929c87e241605463f0f9aefa932a8d9
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Run prepare.sh}
+      POSTGRES_DB: ${POSTGRES_DB:?Run prepare.sh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run prepare.sh}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/001-netpro.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  zookeeper:
+    build:
+      context: ../..
+      dockerfile: deployment/management/Dockerfile.kafka
+    restart: unless-stopped
+    command: ["/opt/kafka/bin/zookeeper-server-start.sh", "/opt/kafka/config/netpro-zookeeper.properties"]
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx256m"
+    volumes:
+      - zookeeper:/var/lib/zookeeper
+  kafka:
+    build:
+      context: ../..
+      dockerfile: deployment/management/Dockerfile.kafka
+    restart: unless-stopped
+    command: ["/opt/kafka/bin/kafka-server-start.sh", "/opt/kafka/config/netpro-kafka.properties"]
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    depends_on:
+      zookeeper:
+        condition: service_started
+    volumes:
+      - kafka:/var/lib/kafka
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--list"]
+      interval: 6s
+      timeout: 8s
+      retries: 25
+  backend:
+    build:
+      context: ../..
+      dockerfile: deployment/management/Dockerfile.backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      PORT: "3000"
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      NETPRO_JWT_SECRET: ${NETPRO_JWT_SECRET:?Run prepare.sh}
+      NETPRO_BULK_IMPORT_ENABLED: "1"
+      NETPRO_CSV_UPLOAD_ENABLED: "1"
+      NETPRO_BULK_IMPORT_TOKEN: ${NETPRO_BULK_IMPORT_TOKEN:?Run prepare.sh}
+      NETPRO_KAFKA_BROKERS: kafka:9092
+      NETPRO_TLS_KEY: /run/netpro/tls/server.key
+      NETPRO_TLS_CERT: /run/netpro/tls/server.crt
+    volumes:
+      - ./tls:/run/netpro/tls:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "const https = require('node:https'); const fs = require('node:fs'); https.get({hostname: 'localhost', family: 4, port: 3000, path: '/ps/csv-imports', ca: fs.readFileSync(process.env.NETPRO_TLS_CERT)}, r => process.exit(r.statusCode === 401 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  dashboard:
+    build:
+      context: ../..
+      dockerfile: deployment/management/Dockerfile.dashboard
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${LISTEN_ADDRESS:-127.0.0.1}:${DASHBOARD_PORT:-3443}:3005"
+    volumes:
+      - ./tls:/run/netpro/tls:ro
+volumes:
+  database:
+  zookeeper:
+  kafka:

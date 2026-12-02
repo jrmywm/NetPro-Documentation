@@ -1,0 +1,10 @@
+ARG JAVA_IMAGE=eclipse-temurin:17-jre-jammy@sha256:fd8fcfc0a08450cb9989b780d5c2d4e62d10d94bb7a0624e41d5431dc09fbaf9
+FROM ${JAVA_IMAGE} AS archive
+COPY deployment/management/.cache/kafka.tgz /tmp/kafka.tgz
+RUN printf '%s  %s\n' '1f063cd67463dd3bb5a5e06e7a1c2278db84bfc836a634fac7c9a005de66a42ac00b32f5e9bbdd22086605f73659efd4ce5bd1185196b02a743be0898daac55d' /tmp/kafka.tgz \
+    | sha512sum -c - \
+    && mkdir -p /opt/kafka \
+    && tar -xzf /tmp/kafka.tgz --strip-components=1 -C /opt/kafka
+FROM ${JAVA_IMAGE}
+COPY --from=archive /opt/kafka /opt/kafka
+COPY deployment/management/kafka/*.properties /opt/kafka/config/
