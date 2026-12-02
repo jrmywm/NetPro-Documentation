@@ -1,0 +1,12 @@
+{
+  "package": "netpro-policy-server-candidate-2026.12.02",
+  "package_sha256": "0e6d1aaf6cf23356ea056b19a0ae5f26d2ead72ae0f1cc39517d6b6f530290a3",
+  "binary": "deployment/policy-server/artifacts/netpro-policy-server",
+  "binary_sha256": "0fa804d728ca71f4fea6579ebb1c232d5280c7de4517ad4763a41a1e999ffc07",
+  "source_manifest": "deployment/policy-server/SOURCE-MANIFEST.json",
+  "baseline_manifest_artifact": null,
+  "active_reference_binary_included": false,
+  "runtime_tested": false,
+  "source_root": "lab/Implementation/thesis-stack/browser-deployed-source/policy",
+  "build_target": "Ubuntu 20.04 x86_64, DPDK 22.11.2"
+}

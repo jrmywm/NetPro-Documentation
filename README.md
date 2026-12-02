@@ -1,5 +1,7 @@
 # NetPro
 
+Paket Policy Server: [panduan paket dan executable kandidat](docs/policy-server-package.md).
+
 NetPro is a network monitoring and policy enforcement prototype. This repository documents the VMware lab, the operator workflow, and the tests used to verify them.
 
 ## Mulai dari VM kosong

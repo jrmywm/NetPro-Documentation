@@ -1,0 +1,17 @@
+[Unit]
+Description=NetPro Policy Server source build
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/lib/netpro-policy-server
+EnvironmentFile=/etc/netpro/policy-server.env
+ExecStartPre=/usr/bin/test -s /var/lib/netpro-policy-server/config/config.cfg
+ExecStart=/opt/netpro/policy-server/netpro-policy-server $NETPRO_EAL_ARGS
+Restart=on-failure
+RestartSec=5s
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target

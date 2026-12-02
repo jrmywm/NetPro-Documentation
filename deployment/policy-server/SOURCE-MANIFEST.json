@@ -1,0 +1,27 @@
+{
+  "bundle_version": "2026.12.02",
+  "source_root": "lab/Implementation/thesis-stack/browser-deployed-source/policy",
+  "sources": {
+    "gate.c": "ddbf580dfa579764a09c2024d38ee1a3d0cc8e4af1361177947af7ba9a53bde7",
+    "packet-processor.c": "5d374dd388544c9348141f15ceea6edce51b3254a0ef9c5f53ef6b16f18fa1a4",
+    "policyServer.c": "7999b0149a260a5d03bcb206d439bc04cfafbcc4441a44b74e42a346bf111f32",
+    "quicFunctions.c": "8cde43ef1088ef3723c3562a79d8641e5f62af249a5dc1867394e105629362f3",
+    "quicFunctions.h": "e8b56bfc504104271c91356d2c7c2b8964585469cf1698bb6a666d65b3a32862",
+    "quic_initial_reassembly.h": "f0680817acc9f3dade089f3e13c51e1dcd7525864ac84a4d883368e26a82ce34",
+    "rafie_lookup.c": "049c84daae6dc56923c7da4532505cb71b7298bd4072f3496e9ddb9b8324f948",
+    "rafie_lookup.h": "c6d6cf76d7674c9d8081aa105d4132f301a08de2928632db262c469cc57ca0d3",
+    "snmp_reporter.c": "c5ec39ebe13cde89f4270b03c2a46fa3d6beee72f95eb12e306f35696532571a",
+    "snmp_reporter.h": "1b2255966fb244becfb81b74b7b937d9676afcf0372a4d2e90f95cda1df1de8b",
+    "thesis_dataplane.c": "7d3caf3ffc251ee308905ee2be98e18877e2f49cc71fd75bcb60ed04f19bdbd6",
+    "thesis_dataplane.h": "a654953d1a81c0dfb9141f42b22a1df5efa9885755c2591c3fe29d05e5733086",
+    "thesis_monitoring.c": "db52b789e94ee0a4d931ef037eb869dc275199b7a8d00555c49efaf199fe2d6a",
+    "thesis_monitoring.h": "71a03cf1de0ae381ecb63e00e962fa9874605b77e1cdb448b9c3ed4dc1bee295"
+  },
+  "historical_snapshot": {
+    "manifest_path": "lab/Implementation/thesis-stack/browser-deployed-source/policy/SOURCE-MANIFEST.json",
+    "candidate_binary_sha256": "132c7650d01400a6726a359c06994963b8636893930d417e394cc86028016f1d",
+    "note": "Historical candidate value only; its recorded source hashes do not match all current local source files."
+  },
+  "active_reference_binary_sha256": "d75660aa33ebfe57b9412f384e682ccdff904fa4be32537fec4f69be4e2167a9",
+  "active_binary_in_public_package": false
+}
