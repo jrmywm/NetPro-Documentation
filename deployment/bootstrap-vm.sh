@@ -18,7 +18,8 @@ Roles:
 
 Use the VM's dedicated data NIC, identified by its VMware MAC address.
 The NPB service is staged but not started until its local IDs and adapters
-are configured. This package does not include the Policy Server executable.
+are configured. Installer is for fresh VMs and refuses existing NetPro state.
+This package does not include the Policy Server executable.
 EOF
 }
 
@@ -71,6 +72,57 @@ if [[ $role == npb && $(uname -m) != x86_64 ]]; then
   exit 1
 fi
 
+# Check existing installations before apt or systemd changes. An older VM
+# needs a reviewed migration, not an automatic fresh-install bootstrap.
+case $role in
+  management)
+    if [[ -e $repo_root/deployment/management/.env || \
+          -e $repo_root/deployment/management/tls || \
+          -e /var/lib/docker/volumes/netpro-management_database || \
+          -e /etc/systemd/system/netpro-backend.service || \
+          -e /etc/systemd/system/netpro-kafka.service ]] || \
+       systemctl is-active --quiet netpro-backend.service 2>/dev/null || \
+       systemctl is-active --quiet netpro-kafka.service 2>/dev/null; then
+      echo 'Existing Management state found. Stop: back up and review the old VM before migration.' >&2
+      exit 1
+    fi
+    ;;
+  client|gateway|monitor)
+    if [[ -e /etc/systemd/system/netpro-direct-bridge-lab.service ]]; then
+      echo 'Existing NetPro lab unit found. Stop: inspect the old NIC and service before migration.' >&2
+      exit 1
+    fi
+    if command -v ip >/dev/null; then
+      ip link show dev "$nic" >/dev/null || {
+        echo "NIC $nic does not exist. Match the VMware MAC address first." >&2
+        exit 1
+      }
+    fi
+    if command -v ip >/dev/null && [[ -n $(ip -4 -o address show dev "$nic" scope global) ]]; then
+      echo "NIC $nic already has an IPv4 address. Stop: use a dedicated data NIC." >&2
+      exit 1
+    fi
+    ;;
+  npb)
+    if systemctl is-active --quiet netpro-npb.service 2>/dev/null; then
+      echo 'An NPB service is already running. Stop: review it before migration.' >&2
+      exit 1
+    fi
+    for path in /etc/systemd/system/netpro-npb.service /etc/netpro/npb.env \
+      /opt/netpro/npb/netpro-npb /var/lib/netpro/npb/config/config.cfg; do
+      if [[ -e $path || -L $path ]]; then
+        echo "Existing NPB installation at $path. Stop: review it before migration." >&2
+        exit 1
+      fi
+    done
+    if command -v pkg-config >/dev/null && pkg-config --exists libdpdk 2>/dev/null && \
+       [[ $(pkg-config --modversion libdpdk) != 22.11.2 ]]; then
+      echo 'A different DPDK version is installed. Review it before migration.' >&2
+      exit 1
+    fi
+    ;;
+esac
+
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 if [[ $role == management || $role == gateway ]]; then
@@ -107,17 +159,7 @@ case $role in
     esac
     apt-get install -y "${packages[@]}"
     systemctl enable --now ssh
-    unit=/etc/systemd/system/netpro-direct-bridge-lab.service
-    if [[ -e $unit ]]; then
-      if ! grep -Fq "link set dev $nic up" "$unit" || \
-         ! grep -Fq "Description=NetPro direct bridge lab ($profile)" "$unit"; then
-        echo "Existing lab unit uses a different NIC or role. Inspect $unit before continuing." >&2
-        exit 1
-      fi
-      systemctl enable --now netpro-direct-bridge-lab.service
-    else
-      bash "$repo_root/lab/Testing/direct-bridge/install-guest-profile.sh" "$profile" "$nic"
-    fi
+    bash "$repo_root/lab/Testing/direct-bridge/install-guest-profile.sh" "$profile" "$nic"
     systemctl is-active netpro-direct-bridge-lab.service
     ;;
   npb)
@@ -125,14 +167,7 @@ case $role in
       pkg-config python3-pyelftools libnuma-dev libcurl4 libjansson4
     systemctl enable --now ssh
     bash "$repo_root/deployment/npb/install-dpdk.sh"
-    if [[ -e /opt/netpro/npb/netpro-npb ]]; then
-      printf '%s  %s\n' \
-        '977736f0989f396a9401c8fe3e487271bf1f978dc778c10b1d88e590b9bae46f' \
-        /opt/netpro/npb/netpro-npb | sha256sum -c -
-      echo 'Pinned NPB executable already staged; existing configuration was preserved.'
-    else
-      bash "$repo_root/deployment/npb/install.sh"
-    fi
+    bash "$repo_root/deployment/npb/install.sh"
     echo 'Next: edit /var/lib/netpro/npb/config/config.cfg and /etc/netpro/npb.env.'
     echo 'Check mirror adapter order and device IDs before enabling netpro-npb.'
     ;;

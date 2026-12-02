@@ -1,6 +1,6 @@
 # Konfigurasi VM NetPro dari checkout terbaru
 
-Panduan ini menggunakan skrip `deployment/bootstrap-vm.sh` di branch `main`. Tag `uas-final` tetap menjadi baseline bukti yang dibekukan; skrip bootstrap ditambahkan setelah tag itu dibuat. Jalankan pada VM Ubuntu baru, satu perintah sesuai peran. Script memeriksa versi OS dan tidak mengganti `.env`, sertifikat, atau konfigurasi NPB yang sudah ada.
+Panduan ini menggunakan skrip `deployment/bootstrap-vm.sh` di branch `main`. Tag `uas-final` tetap menjadi baseline bukti yang dibekukan; skrip bootstrap ditambahkan setelah tag itu dibuat. Jalankan pada **VM Ubuntu baru**, satu perintah sesuai peran. Installer berhenti sebelum memasang paket ketika menemukan layanan atau konfigurasi NetPro lama yang diketahui. Jangan jalankan installer sebagai migrasi otomatis dari VM lama.
 
 ## 1. Sambungkan adapter di VMware
 
@@ -25,6 +25,8 @@ git rev-parse HEAD
 ```
 
 Simpan commit yang ditampilkan bersama hasil uji. Jika VM tidak memiliki akses internet, pindahkan arsip checkout yang sama dan dependensi sistem melalui media yang disetujui administrator. Untuk NPB, arsip DPDK juga harus tersedia atau bisa diunduh oleh installer.
+
+Jika memakai VM lama, ambil snapshot atau backup lalu catat `ip -br addr`, MAC setiap NIC, unit `netpro-*`, dan konfigurasi setempat terlebih dahulu. Skrip `--plan` hanya menunjukkan langkah umum; itu **bukan** pemeriksaan kompatibilitas VM lama. Penggantian stack, migrasi database, dan perubahan adapter lama perlu direncanakan dan diuji pada salinan VM.
 
 ## 2. Jalankan perintah sesuai VM
 
