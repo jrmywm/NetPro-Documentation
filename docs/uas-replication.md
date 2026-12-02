@@ -2,6 +2,8 @@
 
 Ikuti panduan ini untuk memasang baseline `uas-final` pada PC lain. Mulai dari Management dan jalur lab .247. Tambahkan paket NPB dan Policy Server saat lanjut ke uji integrasi. Source, installer, dan bukti uji tersedia langsung di NetPro-Documentation. [Rilis `uas-final`](https://github.com/jrmywm/NetPro-Documentation/tree/uas-final)
 
+Untuk skrip satu perintah per VM yang ditambahkan setelah baseline dibekukan, lihat [quickstart VM di branch `main`](vm-quickstart.md). Panduan di bawah mempertahankan langkah manual untuk audit dan diagnosis.
+
 ## 1. Buat VM dan sambungkan adapter
 
 Gunakan VMware Workstation dan VM x86_64. Aktifkan **Connect at power on**. Buat satu LAN segment bernama `NetPro-PG-AUX` untuk jalur .247 di host penguji. Pakai adapter manajemen terpisah untuk SSH, pengunduhan paket, dan akses dashboard. Isi alamat manajemen sesuai jaringan host sendiri.

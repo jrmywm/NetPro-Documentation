@@ -5,7 +5,7 @@ Gunakan satu commit untuk semua pemeriksaan. Catat nama penguji, host, versi VMw
 | Tahap | Bukti yang harus disimpan | Status paket ini |
 | --- | --- | --- |
 | Akses dari host kedua | Clone tag `uas-final` dari NetPro-Documentation dan catat commit | Menunggu uji teman kelompok atau calon operator |
-| Instalasi dari VM bersih | Daftar adapter/MAC dan versi paket, alamat test, serta unit systemd yang aktif setelah reboot | Manual profil .247 tersedia, uji dari host kedua masih terbuka |
+| Instalasi dari VM bersih | Daftar adapter/MAC dan versi paket, alamat test, serta unit systemd yang aktif setelah reboot | Bootstrap per-VM di `main` tersedia; uji dari host kedua masih terbuka |
 | Forwarding dan visibilitas .247 | Route langsung, 100 HTTP 200, hasil tangkapan monitor dari kedua arah | Bukti pada host referensi tersedia |
 | Build dan akses dashboard | Log npm build, login HTTPS, enam halaman, dan grafik dengan sampel | Build lokal berhasil dan 25/25 test lulus. Paket Management lulus uji HTTPS dan login dengan volume baru pada host referensi. Cek di browser pada host kedua masih terbuka |
 | Alur operator | Screenshot validasi CSV, status aktivasi bila disetujui, serta pencatatan status QUIC beta dan firewall opsional | Pada instalasi Management baru, dua dari empat baris CSV disimpan dan dipublikasikan. Rekaman publikasi tetap ada setelah restart |
@@ -14,6 +14,7 @@ Gunakan satu commit untuk semua pemeriksaan. Catat nama penguji, host, versi VMw
 
 ## Bukti yang tersedia
 
+- [Bootstrap VM untuk komponen yang sudah dipaketkan](../docs/vm-quickstart.md).
 - [Perbandingan HTTP pada dua jalur di host referensi](../evidence/direct-path-comparison.json).
 - [Tangkapan segmen langsung pada host referensi](../evidence/direct-segment-capture.json).
 - [Uji layanan .247 yang sedang berjalan](../evidence/direct-bridge-running-profile.json).

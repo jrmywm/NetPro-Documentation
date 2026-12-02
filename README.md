@@ -4,7 +4,7 @@ NetPro is a network monitoring and policy enforcement prototype. This repository
 
 ## Mulai dari VM kosong
 
-Gunakan [panduan replikasi UAS](docs/uas-replication.md) untuk memasang baseline `uas-final` di PC lain. Panduan, installer Client/Caddy/monitor, paket Management dan NPB, serta bukti uji tersedia di repo ini. [Tag rilis `uas-final`](https://github.com/jrmywm/NetPro-Documentation/tree/uas-final)
+Gunakan [perintah bootstrap per VM](docs/vm-quickstart.md) untuk mengonfigurasi Management, Client, Gateway/Caddy, monitor, dan menyiapkan NPB dari checkout `main`. [Panduan replikasi UAS](docs/uas-replication.md) menjelaskan pemeriksaan dan batas bukti baseline yang dibekukan pada [tag `uas-final`](https://github.com/jrmywm/NetPro-Documentation/tree/uas-final). Executable Policy Server yang cocok dengan proses referensi masih perlu disediakan secara terpisah.
 
 - [Setup VM Client dan jaringan .247](docs/uas-replication.md#3-nyalakan-client-caddy-dan-monitor-247)
 - [Paket deployment, konfigurasi, dan pemulihan](docs/deployment-uas.md)
